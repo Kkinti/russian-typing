@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>러시아어 타자 연습기</title>
+<style>
+  body { font-family: sans-serif; background: #f4f4f7; color: #222; margin: 0;
+         min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+  .screen { display: none; flex-direction: column; align-items: center;
+            padding: 24px; flex: 1; width: 100%; box-sizing: border-box; }
+  .screen.active { display: flex; }
+  .ru-title { font-size: 1.1rem; color: #666; margin: 0; }
+  h1 { margin: 4px 0 0; }
+
+  /* ── 메인 화면 ── */
+  #main { justify-content: center; }
+  #main h1 { font-size: 2.6rem; }
+  #menu { display: flex; flex-direction: column; gap: 14px; margin-top: 40px; width: 260px; }
+  #menu button { font-size: 1.2rem; padding: 16px; border: 1px solid #bbb; border-radius: 10px;
+                 background: #fff; cursor: pointer; }
+  #menu button:hover { background: #ffe58a; border-color: #e0b800; }
+  #notice { margin-top: 20px; min-height: 1.4em; color: #c0392b; }
+  #footer { position: fixed; bottom: 12px; left: 0; right: 0; text-align: center;
+            color: #999; font-size: 0.85rem; line-height: 1.6; }
+
+  /* ── 자판 연습 화면 ── */
+  #back { align-self: flex-start; font-size: 1rem; padding: 6px 12px; border: 1px solid #bbb;
+          border-radius: 6px; background: #fff; cursor: pointer; }
+  #target { font-size: 5rem; margin: 24px 0; min-height: 6rem; }
+  #target span { display: inline-block; min-width: 1.2em; text-align: center;
+                 border-radius: 10px; background: #ffe58a; }
+  #target span.wrong { background: #ff9b9b; }
+  #keyboard { display: flex; flex-direction: column; gap: 6px; }
+  .row { display: flex; gap: 6px; justify-content: center; }
+  .key { width: 46px; height: 46px; border: 1px solid #bbb; border-radius: 6px;
+         background: #fff; display: flex; flex-direction: column;
+         align-items: center; justify-content: center; font-size: 1.15rem; }
+  .key small { font-size: 0.65rem; color: #999; }   /* 실제 키보드에 적힌 영문 */
+  .key.hint { background: #ffe58a; border-color: #e0b800; }  /* 다음에 칠 키 */
+  #stats { margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<!-- ── 메인 화면 ─────────────────────────────────────── -->
+<div id="main" class="screen active">
+  <p class="ru-title">Тренажёр русской печати</p>
+  <h1>러시아어 타자 연습기</h1>
+  <div id="menu">
+    <button data-go="keys">자판 연습</button>
+    <button data-wip>단어 연습</button>
+    <button data-wip>긴 글 연습</button>
+  </div>
+  <div id="notice"></div>
+  <div id="footer">
+    <div id="version"></div>
+    <div>제작자: 격변화를 제가 왜 외워야 하죠?</div>
+  </div>
+</div>
+
+<!-- ── 자판 연습 화면 ─────────────────────────────────── -->
+<div id="keys" class="screen">
+  <button id="back">← 메인으로</button>
+  <p class="ru-title">Тренажёр русской клавиатуры</p>
+  <h1>자판 연습</h1>
+  <div id="target"></div>
+  <div id="keyboard"></div>
+  <div id="stats"></div>
+</div>
+
+<script>
+// ── 0. 버전 ─────────────────────────────────────────────
+const VERSION = '0.1.0';
+document.getElementById('version').textContent = '버전 ' + VERSION;
+
+// ── 1. 자판 배열 (ЙЦУКЕН) ───────────────────────────────
+// [물리 키 코드, 러시아어 글자, 키보드에 인쇄된 영문]
+const ROWS = [
+  [['KeyQ','й','Q'],['KeyW','ц','W'],['KeyE','у','E'],['KeyR','к','R'],['KeyT','е','T'],
+   ['KeyY','н','Y'],['KeyU','г','U'],['KeyI','ш','I'],['KeyO','щ','O'],['KeyP','з','P'],
+   ['BracketLeft','х','['],['BracketRight','ъ',']']],
+  [['KeyA','ф','A'],['KeyS','ы','S'],['KeyD','в','D'],['KeyF','а','F'],['KeyG','п','G'],
+   ['KeyH','р','H'],['KeyJ','о','J'],['KeyK','л','K'],['KeyL','д','L'],
+   ['Semicolon','ж',';'],['Quote','э',"'"]],
+  [['KeyZ','я','Z'],['KeyX','ч','X'],['KeyC','с','C'],['KeyV','м','V'],['KeyB','и','B'],
+   ['KeyN','т','N'],['KeyM','ь','M'],['Comma','б',','],['Period','ю','.']]
+];
+
+const LETTERS = ROWS.flat().map(k => k[1]);
+const CODE_TO_CHAR = {};
+const CHAR_TO_CODE = {};
+ROWS.flat().forEach(([code, ch]) => { CODE_TO_CHAR[code] = ch; CHAR_TO_CODE[ch] = code; });
+
+// ── 2. 화면 전환 ────────────────────────────────────────
+let screen = 'main';
+let noticeTimer = null;
+
+function show(id) {
+  screen = id;
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  if (id === 'keys') startKeys();
+}
+
+document.querySelectorAll('[data-go]').forEach(b =>
+  b.addEventListener('click', () => show(b.dataset.go)));
+
+// 아직 안 만든 메뉴: "제작 중입니다." 문구를 2초 동안 띄움
+document.querySelectorAll('[data-wip]').forEach(b =>
+  b.addEventListener('click', () => {
+    const n = document.getElementById('notice');
+    n.textContent = '제작 중입니다.';
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => n.textContent = '', 2000);
+  }));
+
+document.getElementById('back').addEventListener('click', () => show('main'));
+
+// ── 3. 자판 연습 상태 ───────────────────────────────────
+let current = '';   // 지금 칠 글자
+let prev = '';      // 바로 전 글자 (연속 중복 확인용)
+let wrongNow = false;
+let correct = 0, typos = 0;
+let startTime = null;  // 첫 키를 누른 시각 (빠르기 계산용)
+let mistakes = {};     // 글자별 오타 횟수
+let shown = {};        // 글자별 출제 횟수
+
+// 자판 연습에 들어올 때마다 기록을 새로 시작
+function startKeys() {
+  current = prev = '';
+  wrongNow = false;
+  correct = typos = 0;
+  startTime = null;
+  mistakes = {};
+  shown = {};
+  nextLetter();
+}
+
+// ── 4. 다음 글자 고르기 ─────────────────────────────────
+function pickNext() {
+  // 같은 글자는 연속 두 번까지만: 직전 두 글자가 같으면 그 글자는 후보에서 뺌
+  const candidates = LETTERS.filter(c => !(c === current && c === prev));
+
+  // 적게 나온 글자일수록 가중치를 크게 줌
+  // (가장 적게 나온 글자와의 차이가 0이면 1, 1이면 1/4, 2면 1/9 …)
+  const counts = candidates.map(c => shown[c] || 0);
+  const min = Math.min(...counts);
+  const weights = counts.map(n => 1 / (n - min + 1) ** 2);
+
+  // 가중치에 비례해 무작위로 하나 선택
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < candidates.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return candidates[i];
+  }
+  return candidates[candidates.length - 1];
+}
+
+function nextLetter() {
+  const next = pickNext();
+  prev = current;
+  current = next;
+  shown[current] = (shown[current] || 0) + 1;
+  wrongNow = false;
+  render();
+}
+
+// ── 5. 화면 키보드 만들기 ───────────────────────────────
+const kb = document.getElementById('keyboard');
+ROWS.forEach(row => {
+  const rowEl = document.createElement('div');
+  rowEl.className = 'row';
+  row.forEach(([code, ch, latin]) => {
+    const k = document.createElement('div');
+    k.className = 'key';
+    k.id = 'k-' + code;
+    k.innerHTML = `${ch.toUpperCase()}<small>${latin}</small>`;
+    rowEl.appendChild(k);
+  });
+  kb.appendChild(rowEl);
+});
+
+// ── 6. 그리기 ───────────────────────────────────────────
+function renderStats() {
+  const total = correct + typos;
+  const acc = total ? Math.round(correct / total * 100) : 100;
+
+  // 빠르기: 맞게 친 글자 수 ÷ 지난 시간(분) = 분당 타수
+  const minutes = startTime ? (Date.now() - startTime) / 60000 : 0;
+  const speed = minutes > 0 ? Math.round(correct / minutes) : 0;
+
+  const worst = Object.entries(mistakes).sort((a, b) => b[1] - a[1]).slice(0, 3)
+    .map(([c, n]) => `${c}(${n})`).join(', ');
+  document.getElementById('stats').textContent =
+    `정확도 ${acc}% · 빠르기 ${speed}타/분` + (worst ? ` · 자주 틀린 글자: ${worst}` : '');
+}
+
+function render() {
+  document.getElementById('target').innerHTML =
+    `<span class="${wrongNow ? 'wrong' : ''}">${current}</span>`;
+
+  document.querySelectorAll('.key.hint').forEach(k => k.classList.remove('hint'));
+  document.getElementById('k-' + CHAR_TO_CODE[current]).classList.add('hint');
+
+  renderStats();
+}
+
+// ── 7. 키 입력 처리 ─────────────────────────────────────
+// event.code는 OS 자판 설정과 상관없이 "물리적인 키 위치"를 알려줌
+document.addEventListener('keydown', e => {
+  if (screen !== 'keys') return;                     // 자판 연습 화면에서만 작동
+  if (e.code === 'Escape') return show('main');      // Esc로 메인 화면으로
+  if (e.ctrlKey || e.metaKey || e.altKey) return;    // 단축키는 막지 않음
+  const ch = CODE_TO_CHAR[e.code];
+  if (ch === undefined) return;
+  e.preventDefault();
+
+  if (startTime === null) startTime = Date.now();    // 첫 키부터 시간 재기
+
+  if (ch === current) {
+    correct++;
+    nextLetter();
+  } else {
+    typos++;
+    wrongNow = true;
+    mistakes[current] = (mistakes[current] || 0) + 1;
+    render();
+  }
+});
+
+// 손을 멈추면 빠르기가 떨어지는 게 보이도록 1초마다 갱신
+setInterval(() => { if (screen === 'keys') renderStats(); }, 1000);
+</script>
+</body>
+</html>
