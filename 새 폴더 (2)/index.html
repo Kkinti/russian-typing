@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>러시아어 타자 연습기</title>
+<style>
+  body { font-family: sans-serif; background: #f4f4f7; color: #222; margin: 0;
+         min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+  .screen { display: none; flex-direction: column; align-items: center;
+            padding: 24px; flex: 1; width: 100%; box-sizing: border-box; }
+  .screen.active { display: flex; }
+  .ru-title { font-size: 1.1rem; color: #666; margin: 0; }
+  h1 { margin: 4px 0 0; }
+
+  /* ── 메인 화면 / 모드 선택 화면 ── */
+  #main, #keys-menu, #words-menu, #text-menu { justify-content: center; }
+  #main h1 { font-size: 2.6rem; }
+  .menu { display: flex; flex-direction: column; gap: 14px; margin-top: 40px; width: 280px; }
+  .menu button { font-size: 1.2rem; padding: 16px; border: 1px solid #bbb; border-radius: 10px;
+                 background: #fff; cursor: pointer; }
+  .menu button:hover { background: #ffe58a; border-color: #e0b800; }
+  .menu button small { display: block; font-size: 0.8rem; color: #888; margin-top: 4px; }
+  #keys-menu .back, #words-menu .back, #text-menu .back { position: absolute; top: 24px; left: 24px; }
+  /* 메인 화면 맨 위: PC 전용 안내 */
+  #pc-notice { position: relative; z-index: 1; align-self: center; margin: 0 0 auto; padding: 8px 16px;
+               border: 1px solid #e0b800; border-radius: 999px; background: #fff6cc; color: #665200;
+               font-size: 0.9rem; text-align: center; }
+  #main::after { content: ''; margin-bottom: auto; }   /* 안내는 위에 두고 나머지는 가운데 정렬 유지 */
+  #notice { margin-top: 20px; min-height: 1.4em; color: #c0392b; }
+  /* 메인 화면 연출: 떠오르는 러시아 글자 + 출렁이는 제목 + 도움말 */
+  #main { position: relative; overflow: hidden; }
+  #main > *:not(#float-bg):not(#footer):not(#pc-notice) { position: relative; z-index: 1; }
+  #float-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .float-ch { position: absolute; bottom: -5rem; color: #5b6bd6; opacity: 0;
+              animation: floatUp linear infinite; user-select: none; }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.22; }
+    90%  { opacity: 0.22; }
+    100% { transform: translateY(-120vh) rotate(30deg); opacity: 0; }
+  }
+  #main h1 span { display: inline-block; animation: wave 2.4s ease-in-out infinite; }
+  @keyframes wave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-9px); } }
+  #tip { margin-top: 28px; min-height: 2.8em; max-width: 340px; text-align: center;
+         color: #666; font-size: 0.95rem; line-height: 1.5; transition: opacity 0.4s; }
+  #tip.fade { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .float-ch, #main h1 span { animation: none; }
+    .float-ch { opacity: 0.15; }
+  }
+  #footer { z-index: 1; position: fixed; bottom: 12px; left: 0; right: 0; text-align: center;
+            color: #999; font-size: 0.85rem; line-height: 1.6; }
+
+  /* ── 자판 연습: 특수 기호 추가 on/off 스위치 (마우스를 올리면 설명) ── */
+  .toggle { position: relative; display: flex; align-items: center; gap: 10px; margin-top: 24px;
+            cursor: pointer; user-select: none; }
+  .toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .switch { position: relative; width: 44px; height: 24px; border-radius: 12px; background: #c8c8cc; transition: background 0.2s; }
+  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+                   border-radius: 50%; background: #fff; transition: transform 0.2s; }
+  .toggle input:checked + .switch { background: #f2c200; }
+  .toggle input:checked + .switch::after { transform: translateX(20px); }
+  .toggle input:focus-visible + .switch { outline: 2px solid #5b6bd6; outline-offset: 2px; }
+  .toggle-state { width: 2.2em; font-size: 0.85rem; color: #888; }
+  .tooltip { position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); width: 250px;
+             padding: 10px 12px; box-sizing: border-box; border-radius: 8px; background: #333; color: #fff;
+             font-size: 0.85rem; line-height: 1.5; text-align: center; visibility: hidden; opacity: 0;
+             transition: opacity 0.2s; pointer-events: none; z-index: 2; }
+  .toggle:hover .tooltip, .toggle input:focus-visible ~ .tooltip { visibility: visible; opacity: 1; }
+
+  /* ── 연습 화면 공통 ── */
+  .back { align-self: flex-start; font-size: 1rem; padding: 6px 12px; border: 1px solid #bbb;
+          border-radius: 6px; background: #fff; cursor: pointer; }
+  .keyboard { display: flex; flex-direction: column; gap: 6px; }
+  .row { display: flex; gap: 6px; justify-content: center; }
+  .key { box-sizing: border-box; width: 46px; height: 46px; border: 1px solid #bbb; border-radius: 6px;
+         background: #fff; display: flex; flex-direction: column;
+         align-items: center; justify-content: center; font-size: 1.15rem; }
+  .key small { font-size: 0.65rem; color: #999; }   /* 실제 키보드에 적힌 영문 */
+  .key.unused { background: #dcdce0; border-color: #c8c8cc; color: #9a9aa0; }  /* 안 쓰는 키 */
+  .key.name   { font-size: 0.75rem; }                                           /* Shift, Enter 등 */
+  .key.hint { background: #ffe58a; border-color: #e0b800; color: #222; }  /* 다음에 칠 키 */
+  .key.pressed { transform: translateY(2px); box-shadow: inset 0 2px 4px rgba(0,0,0,0.15); }
+  .stats { margin-top: 20px; }
+
+  /* ── 자판 연습 ── */
+  #target { font-size: 5rem; margin: 24px 0 8px; min-height: 6rem; }
+  #target span { display: inline-block; min-width: 1.2em; text-align: center;
+                 border-radius: 10px; background: #ffe58a; }
+  #target span.upper { background: #bfe3ff; color: #000; }   /* Shift 필요 힌트: 대문자·Shift 기호 (숙련자 모드) */
+  #target span.wrong { background: #ff9b9b; color: #000; animation: shake 0.4s; }
+  @keyframes shake { 0%, 100% { transform: translateX(0); }
+                     20% { transform: translateX(-9px); } 40% { transform: translateX(9px); }
+                     60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+  #timer { width: 240px; height: 8px; background: #e2e2e6; border-radius: 4px;
+           overflow: hidden; margin-bottom: 4px; }
+  #timer-fill { height: 100%; width: 100%; background: #2a9d4a; }
+  #timer-fill.low { background: #e05a4f; }
+  #timeout-msg { height: 1.4em; color: #c0392b; font-size: 0.95rem; margin-bottom: 12px; }
+  #expert-msg, #w-expert-msg { font-size: 1.6rem; font-weight: bold; color: #555; margin: 60px 0; }
+
+  /* ── 단어 연습: 단어 카드 ── */
+  #card { width: 340px; max-width: 94vw; min-height: 190px; margin: 24px 0; padding: 24px 20px;
+          box-sizing: border-box; background: #fff; border-radius: 16px;
+          box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+          display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #card.enter { animation: cardIn 0.25s ease-out; }
+  @keyframes cardIn { from { opacity: 0; transform: translateX(40px); }
+                      to   { opacity: 1; transform: none; } }
+  #card-count { font-size: 0.8rem; color: #aaa; align-self: flex-end; margin-top: -8px; }
+  #card-word { font-size: 2.8rem; letter-spacing: 2px; margin: 12px 0; }
+  /* 입력한 글자가 보이는 줄 (Enter로 제출) */
+  #card-input { font-size: 2rem; letter-spacing: 2px; min-height: 2.6rem; min-width: 60%; text-align: center;
+                margin: 4px 0 8px; padding: 0 8px; border-bottom: 2px dashed #ccc; color: #222; }
+  #card-input .bad { color: #c0392b; }                          /* 틀린 글자 */
+  #card-input.correct { color: #2a9d4a; border-bottom-color: #2a9d4a; }   /* 정답 */
+  #card-word.correct { color: #2a9d4a; }
+  /* 틀렸음: 단어 전체가 빨갛게 (글을 지우기 전까지 유지) */
+  #card-word.wrong, #card-input.wrong { color: #c0392b; }
+  #card-input.wrong { border-bottom-color: #c0392b; }
+  #card-input .placeholder { font-size: 0.95rem; letter-spacing: 0; color: #aaa; }
+  #card-input .caret { display: inline-block; width: 2px; height: 1.8rem; background: #5b6bd6;
+                       vertical-align: middle; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  /* 강세: 결합 부호(U+0301) 대신 글자 위에 ´ 를 직접 얹어서 폰트와 상관없이 위치가 일정해요 */
+  #card-word span { position: relative; display: inline-block; line-height: 1.35; }
+  #card-word span.upper { background: #bfe3ff; border-radius: 8px; }   /* Shift 필요 힌트 (숙련자 모드) */
+  #card-word span.stress::after { content: '\00B4'; position: absolute; left: 0; right: 0; top: 0.04em;
+                                  text-align: center; letter-spacing: 0; pointer-events: none; }
+  #card-word.shake, #card-input.shake { animation: shake 0.4s; }   /* 틀리면 단어 전체가 좌우로 흔들림 */
+  #card-meaning { font-size: 1.2rem; color: #666; }
+  #card-tags { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; min-height: 1.7em; margin-bottom: 6px; }
+  .tag { font-size: 0.78rem; padding: 2px 9px; border-radius: 999px; background: #eceef3; color: #555; }
+  .tag.m { background: #dbeafe; color: #1d4ed8; }   /* 남성 */
+  .tag.f { background: #fde2e8; color: #be123c; }   /* 여성 */
+  .tag.n { background: #dcfce7; color: #15803d; }   /* 중성 */
+  /* 단어 연습 전문가 모드: 제한 시간 막대 */
+  #w-timer { width: 240px; height: 8px; background: #e2e2e6; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  #w-timer-fill { height: 100%; width: 100%; background: #2a9d4a; }
+  #w-timer-fill.low { background: #e05a4f; }
+  #w-msg { height: 1.4em; color: #c0392b; font-size: 0.95rem; margin-top: 4px; }
+  /* ── 긴 글 연습: 넓은 카드, 띄어쓰기 단위로 줄 바꿈 ── */
+  #card-word span.stress.cap::after { top: -0.2em; }   /* 대문자는 강세를 조금 더 위에 */
+  #words.text #card { width: 760px; }
+  #words.text #card-word { font-size: 2.2rem; letter-spacing: 1px; text-align: center; }
+  #words.text #card-word span.word { white-space: nowrap; }
+  #words.text #card-input { font-size: 1.8rem; letter-spacing: 1px; width: 100%; box-sizing: border-box;
+                            white-space: pre-wrap; overflow-wrap: anywhere; }
+  #card-input span.bad.space { background: #ff9b9b; }   /* 잘못 친 띄어쓰기도 보이게 */
+  #skipped { margin-top: 14px; color: #c0392b; font-size: 0.85rem; max-width: 600px; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ── 메인 화면 ─────────────────────────────────────── -->
+<div id="main" class="screen active">
+  <div id="float-bg"></div>
+  <div id="pc-notice">💻 PC 전용이에요. 실제 키보드로 연습해 주세요.</div>
+  <p class="ru-title">Тренажёр русской печати</p>
+  <h1>러시아어 타자 연습기</h1>
+  <div class="menu">
+    <button data-go="keys-menu">자판 연습</button>
+    <button data-go="words-menu">단어 연습</button>
+    <button data-go="text-menu">긴 글 연습</button>
+  </div>
+  <div id="tip"></div>
+  <div id="notice"></div>
+  <div id="footer">
+    <div id="version"></div>
+    <div>제작자: 격변화를 제가 왜 외워야 하죠?</div>
+  </div>
+</div>
+
+<!-- ── 자판 연습 모드 선택 ────────────────────────────── -->
+<div id="keys-menu" class="screen">
+  <button class="back" data-go="main">← 메인으로</button>
+  <p class="ru-title">Выберите режим</p>
+  <h1>자판 연습</h1>
+  <div class="menu">
+    <button data-mode="normal">일반 모드<small>소문자, 시간 제한 없음</small></button>
+    <button data-mode="skilled">숙련자 모드<small>대소문자, 3초</small></button>
+    <button data-mode="expert">전문가 모드<small>대소문자, 1.5초, 키보드 숨김</small></button>
+  </div>
+  <label class="toggle">
+    <span>특수 기호 추가</span>
+    <input type="checkbox" id="symbol-toggle" role="switch" aria-describedby="symbol-tip">
+    <span class="switch"></span>
+    <span class="toggle-state" id="symbol-state">OFF</span>
+    <span class="tooltip" id="symbol-tip" role="tooltip">켜면 글자 사이에 특수 기호 . , ? ! " ; : 도 나와요. 모든 모드에 적용돼요.</span>
+  </label>
+</div>
+
+<!-- ── 자판 연습 화면 ─────────────────────────────────── -->
+<div id="keys" class="screen">
+  <button class="back" data-go="keys-menu">← 모드 선택</button>
+  <p class="ru-title">Тренажёр русской клавиатуры</p>
+  <h1 id="keys-title">자판 연습</h1>
+  <div id="target"></div>
+  <div id="timer"><div id="timer-fill"></div></div>
+  <div id="timeout-msg"></div>
+  <div class="keyboard" id="keys-kb"></div>
+  <div id="expert-msg">당신의 실력을 보여주세요!</div>
+  <div class="stats" id="keys-stats"></div>
+</div>
+
+<!-- ── 단어 연습 모드 선택 ────────────────────────────── -->
+<div id="words-menu" class="screen">
+  <button class="back" data-go="main">← 메인으로</button>
+  <p class="ru-title">Выберите режим</p>
+  <h1>단어 연습</h1>
+  <div class="menu">
+    <button data-wmode="normal">일반 모드<small>소문자</small></button>
+    <button data-wmode="skilled">숙련자 모드<small>난이도 증가, 대문자 추가</small></button>
+    <button data-wmode="expert">전문가 모드<small>키보드 숨김, 난이도 증가, 대문자 랜덤</small></button>
+  </div>
+</div>
+
+<!-- ── 긴 글 연습 모드 선택 ──────────────────────────── -->
+<div id="text-menu" class="screen">
+  <button class="back" data-go="main">← 메인으로</button>
+  <p class="ru-title">Выберите режим</p>
+  <h1>긴 글 연습</h1>
+  <div class="menu">
+    <button data-tmode="normal">일반 모드<small>소문자</small></button>
+    <button data-tmode="skilled">숙련자 모드<small>난이도 증가</small></button>
+    <button data-tmode="expert">전문가 모드<small>키보드 숨김, 난이도 증가</small></button>
+  </div>
+</div>
+
+<!-- 긴 글 연습도 아래의 단어 연습 화면을 함께 씀 -->
+<!-- ── 단어 연습 화면 ─────────────────────────────────── -->
+<div id="words" class="screen">
+  <button class="back" data-go="words-menu">← 모드 선택</button>
+  <p class="ru-title" id="words-ru-title">Тренировка слов</p>
+  <h1 id="words-title">단어 연습</h1>
+  <div id="card">
+    <div id="card-count"></div>
+    <div id="card-word"></div>
+    <div id="card-input"></div>
+    <div id="card-tags"></div>
+    <div id="card-meaning"></div>
+  </div>
+  <div id="w-timer"><div id="w-timer-fill"></div></div>
+  <div id="w-msg"></div>
+  <div class="keyboard" id="words-kb"></div>
+  <div id="w-expert-msg">당신의 실력을 보여주세요!</div>
+  <div class="stats" id="words-stats"></div>
+  <div id="skipped"></div>
+</div>
+
+<!-- 단어 연습용 단어 목록 (index.html과 같은 폴더에 words.js가 있어야 해요) -->
+<script src="words.js"></script>
+<!-- 긴 글 연습용 문장 목록 (같은 폴더에 texts.js가 있어야 해요) -->
+<script src="texts.js"></script>
+
+<script>
+// ── 0. 버전 ─────────────────────────────────────────────
+const VERSION = '1.0.0';
+document.getElementById('version').textContent = '버전 ' + VERSION;
+
+// ── 0-1. 자판 연습 모드 설정 ────────────────────────────
+//   caps  : 대문자도 나오는지
+//   limit : 글자당 제한 시간 (밀리초, 1000 = 1초 / 0이면 제한 없음)
+//   showKB: 화면 키보드를 보여 주는지
+//   capsHint: 대문자일 때 글자 배경을 하늘색으로 알려 주는지
+//   특수기호(. , ? ! " ; :) 연습 여부는 모드 선택 화면의 '특수 기호 추가' 스위치로 정해요
+const MODES = {
+  normal:  { name: '일반 모드',   caps: false, limit: 0,    showKB: true,  capsHint: true },
+  skilled: { name: '숙련자 모드', caps: true,  limit: 3000, showKB: true,  capsHint: true,  symbols: false },
+  expert:  { name: '전문가 모드', caps: true,  limit: 1500, showKB: false, capsHint: false },
+};
+const UPPER_RATE = 0.5;   // 대소문자 모드에서 대문자가 나올 확률 (0.5 = 절반)
+const SYMBOL_RATE = 0.25;   // 특수기호 모드에서 기호가 나올 확률
+const MAX_UPPER_STREAK = 3;   // 대문자가 연속으로 나올 수 있는 최대 횟수
+
+// ── 1. 자판 배열 (ЙЦУКЕН) ───────────────────────────────
+// 키 종류
+//   L = 러시아어 글자 키 (물리 키 코드, 글자, 키보드에 인쇄된 영문)
+//   U = 안 쓰는 키 → 회색 (물리 키 코드, 표시할 이름, 너비)
+//   M = Shift (숙련자 모드에서만 흰색, 나머지는 회색)
+// 너비 1 = 글자 키 한 칸
+const L = (code, ch, latin) => ({ code, ch, latin, w: 1, type: 'letter' });
+const U = (code, label, w = 1) => ({ code, label, w, type: 'unused' });
+const M = (code, label, w = 1) => ({ code, label, w, type: 'mod' });
+
+const KEYBOARD = [
+  [L('Backquote','ё','`'),
+   U('Digit1','1'), U('Digit2','2'), U('Digit3','3'), U('Digit4','4'), U('Digit5','5'),
+   U('Digit6','6'), U('Digit7','7'), U('Digit8','8'), U('Digit9','9'), U('Digit0','0'),
+   U('Minus','-'), U('Equal','='), U('Backspace','Backspace', 2)],
+  [U('Tab','Tab', 1.5),
+   L('KeyQ','й','Q'), L('KeyW','ц','W'), L('KeyE','у','E'), L('KeyR','к','R'), L('KeyT','е','T'),
+   L('KeyY','н','Y'), L('KeyU','г','U'), L('KeyI','ш','I'), L('KeyO','щ','O'), L('KeyP','з','P'),
+   L('BracketLeft','х','['), L('BracketRight','ъ',']'), U('Backslash','\\', 1.5)],
+  [U('CapsLock','Caps Lock', 1.75),
+   L('KeyA','ф','A'), L('KeyS','ы','S'), L('KeyD','в','D'), L('KeyF','а','F'), L('KeyG','п','G'),
+   L('KeyH','р','H'), L('KeyJ','о','J'), L('KeyK','л','K'), L('KeyL','д','L'),
+   L('Semicolon','ж',';'), L('Quote','э',"'"), U('Enter','Enter', 2.25)],
+  [M('ShiftLeft','Shift', 2.25),
+   L('KeyZ','я','Z'), L('KeyX','ч','X'), L('KeyC','с','C'), L('KeyV','м','V'), L('KeyB','и','B'),
+   L('KeyN','т','N'), L('KeyM','ь','M'), L('Comma','б',','), L('Period','ю','.'),
+   U('Slash','.'), M('ShiftRight','Shift', 2.75)],
+  [U('ControlLeft','Ctrl', 1.5), U('AltLeft','Alt', 1.5), U('Space','', 9),
+   U('AltRight','Alt', 1.5), U('ControlRight','Ctrl', 1.5)]
+];
+
+const LETTER_KEYS = KEYBOARD.flat().filter(k => k.type === 'letter');
+const CODE_TO_CHAR = {};
+const CHAR_TO_CODE = {};
+LETTER_KEYS.forEach(k => { CODE_TO_CHAR[k.code] = k.ch; CHAR_TO_CODE[k.ch] = k.code; });
+// 자판 연습에 나오는 글자: ё를 포함한 33글자 전체
+const LETTERS = LETTER_KEYS.map(k => k.ch);
+// 왼손으로 치는 글자 (대문자일 때 반대쪽인 오른쪽 Shift를 알려 주려고)
+const LEFT_HAND = new Set('ёйцукефывапячсми');
+
+// 러시아어 자판의 특수기호: 어느 키를 누르는지, Shift가 필요한지, 왼손 키인지
+//   (표준 러시아어 자판에는 작은따옴표 '가 없어서 빠져 있어요)
+const SYMBOL_INFO = {
+  '.': { code: 'Slash',  shift: false, left: false },
+  ',': { code: 'Slash',  shift: true,  left: false },
+  '?': { code: 'Digit7', shift: true,  left: false },
+  '!': { code: 'Digit1', shift: true,  left: true  },
+  '"': { code: 'Digit2', shift: true,  left: true  },
+  ';': { code: 'Digit4', shift: true,  left: true  },
+  ':': { code: 'Digit6', shift: true,  left: true  },
+};
+const SYMBOLS = Object.keys(SYMBOL_INFO);
+// 키 코드 → [그냥 눌렀을 때, Shift와 함께 눌렀을 때]
+const SYMBOL_KEYS = { Digit1: ['1', '!'], Digit2: ['2', '"'], Digit4: ['4', ';'],
+                      Digit6: ['6', ':'], Digit7: ['7', '?'], Slash: ['.', ','] };
+
+// 덜 나온 것일수록 잘 뽑히는 가중치 무작위 선택 (자판·단어 연습 공용)
+function pickBalanced(candidates, shown) {
+  const counts = candidates.map(c => shown[c] || 0);
+  const min = Math.min(...counts);
+  const weights = counts.map(n => 1 / (n - min + 1) ** 2);
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < candidates.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return candidates[i];
+  }
+  return candidates[candidates.length - 1];
+}
+
+// 정확도·빠르기·자주 틀린 글자 문장 만들기 (공용)
+function statsText(s) {
+  const total = s.correct + s.typos;
+  const acc = total ? Math.round(s.correct / total * 100) : 100;
+  const minutes = s.startTime ? (Date.now() - s.startTime) / 60000 : 0;
+  const speed = minutes > 0 ? Math.round(s.correct / minutes) : 0;
+  const worst = Object.entries(s.mistakes).sort((a, b) => b[1] - a[1]).slice(0, 3)
+    .map(([c, n]) => `${c === ' ' ? '띄어쓰기' : c}(${n})`).join(', ');
+  return `정확도 ${acc}% · 빠르기 ${speed}타/분` + (worst ? ` · 자주 틀린 글자: ${worst}` : '');
+}
+
+function newStats() { return { correct: 0, typos: 0, startTime: null, mistakes: {} }; }
+
+// ── 2. 화면 키보드 만들기 ───────────────────────────────
+function buildKeyboard(container) {
+  const keys = {};
+  KEYBOARD.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'row';
+    row.forEach(key => {
+      const k = document.createElement('div');
+      k.className = 'key';
+      k.style.width = (key.w * 52 - 6) + 'px';   // 한 칸 46px + 간격 6px
+      if (key.type === 'letter') {
+        k.innerHTML = `${key.ch.toUpperCase()}<small>${key.latin}</small>`;
+      } else {
+        k.classList.add(key.type === 'mod' ? 'shift' : 'unused');
+        if (key.label.length > 1) k.classList.add('name');   // Shift, Enter 같은 이름은 작게
+        k.textContent = key.label;
+      }
+      rowEl.appendChild(k);
+      keys[key.code] = k;
+    });
+    container.appendChild(rowEl);
+  });
+  return keys;
+}
+
+// Shift를 쓰는 모드면 흰색, 아니면 회색
+function setShiftActive(keys, active) {
+  [keys.ShiftLeft, keys.ShiftRight].forEach(k => k.classList.toggle('unused', !active));
+}
+
+// 특수기호를 쓰는 모드면 기호 키를 흰색 + Shift 기호 표시, 아니면 원래대로 숫자만 회색
+function setSymbolKeysActive(keys, active) {
+  Object.entries(SYMBOL_KEYS).forEach(([code, [plain, shifted]]) => {
+    const k = keys[code];
+    k.classList.toggle('unused', !active);
+    k.innerHTML = active ? `${plain}<small>${shifted}</small>` : plain;
+  });
+}
+
+// 다음에 칠 키를 노란색으로 (대문자면 반대쪽 Shift도 함께)
+function highlight(keys, ch) {
+  Object.values(keys).forEach(k => k.classList.remove('hint'));
+  if (!ch) return;
+  if (ch === ' ') { keys.Space.classList.add('hint'); return; }
+  const info = SYMBOL_INFO[ch];
+  if (info) {                                         // 특수기호: 그 키 + (필요하면) 반대쪽 Shift
+    keys[info.code].classList.add('hint');
+    if (info.shift) keys[info.left ? 'ShiftRight' : 'ShiftLeft'].classList.add('hint');
+    return;
+  }
+  const lower = ch.toLowerCase();
+  const k = keys[CHAR_TO_CODE[lower]];
+  if (k) k.classList.add('hint');
+  if (ch !== lower) keys[LEFT_HAND.has(lower) ? 'ShiftRight' : 'ShiftLeft'].classList.add('hint');
+}
+
+const keysKB  = buildKeyboard(document.getElementById('keys-kb'));
+const wordsKB = buildKeyboard(document.getElementById('words-kb'));
+setShiftActive(wordsKB, false);   // 단어 연습은 Shift를 안 씀
+
+// ── 3. 화면 전환 ────────────────────────────────────────
+let screen = 'main';
+let noticeTimer = null;
+
+function show(id) {
+  screen = id;
+  if (document.activeElement) document.activeElement.blur();   // 스페이스바가 버튼을 누르지 않게
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+}
+
+document.querySelectorAll('[data-go]').forEach(b =>
+  b.addEventListener('click', () => show(b.dataset.go)));
+
+document.getElementById('symbol-toggle').addEventListener('change', e =>
+  document.getElementById('symbol-state').textContent = e.target.checked ? 'ON' : 'OFF');
+
+document.querySelectorAll('[data-mode]').forEach(b =>
+  b.addEventListener('click', () => { show('keys'); startKeys(b.dataset.mode); }));
+
+document.querySelectorAll('[data-wmode]').forEach(b =>
+  b.addEventListener('click', () => { show('words'); startWords(b.dataset.wmode); }));
+
+document.querySelectorAll('[data-tmode]').forEach(b =>
+  b.addEventListener('click', () => { show('words'); startWords(b.dataset.tmode, true); }));
+
+document.querySelectorAll('[data-wip]').forEach(b =>
+  b.addEventListener('click', () => {
+    const n = document.getElementById('notice');
+    n.textContent = '제작 중입니다.';
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => n.textContent = '', 2000);
+  }));
+
+// 누르고 있는 키를 화면 키보드에서도 눌린 모양으로 표시
+function currentKB() { return screen === 'keys' ? keysKB : screen === 'words' ? wordsKB : null; }
+document.addEventListener('keydown', e => { const kb = currentKB(); if (kb && kb[e.code]) kb[e.code].classList.add('pressed'); });
+document.addEventListener('keyup',   e => { const kb = currentKB(); if (kb && kb[e.code]) kb[e.code].classList.remove('pressed'); });
+window.addEventListener('blur', () => document.querySelectorAll('.key.pressed').forEach(k => k.classList.remove('pressed')));
+
+// ════════════════════════════════════════════════════════
+// ── 4. 자판 연습 ────────────────────────────────────────
+// ════════════════════════════════════════════════════════
+const K = { mode: MODES.normal, current: '', prev: '', upperStreak: 0, wrongNow: false,
+            started: false, deadline: 0, shown: {}, stats: newStats() };
+let timeoutMsgTimer = null;
+let wrongTimer = null;
+const WRONG_MS = 400;   // 틀렸을 때 빨간색 + 흔들림이 유지되는 시간 (밀리초)
+
+function startKeys(modeKey) {
+  K.mode = { ...MODES[modeKey], symbols: document.getElementById('symbol-toggle').checked };   // 특수 기호는 스위치를 따름
+  K.current = K.prev = '';
+  K.upperStreak = 0;
+  K.wrongNow = false;
+  clearTimeout(wrongTimer);
+  K.started = false;     // 첫 키를 누르면 시간 재기 시작
+  K.shown = {};
+  K.stats = newStats();
+
+  document.getElementById('keys-title').textContent = '자판 연습 · ' + K.mode.name;
+  document.getElementById('keys-kb').style.display = K.mode.showKB ? '' : 'none';
+  document.getElementById('expert-msg').style.display = K.mode.showKB ? 'none' : '';
+  document.getElementById('timer').style.visibility = K.mode.limit ? 'visible' : 'hidden';
+  document.getElementById('timer-fill').style.width = '100%';
+  document.getElementById('timeout-msg').textContent = K.mode.limit ? '첫 글자를 치면 시간이 흐르기 시작해요' : '';
+  setShiftActive(keysKB, K.mode.caps || K.mode.symbols);   // 일부 기호는 Shift가 필요
+  setSymbolKeysActive(keysKB, K.mode.symbols);
+
+  nextLetter();
+}
+
+function nextLetter() {
+  // 같은 글자는 연속 두 번까지만 (대소문자는 같은 글자로 봄)
+  let next;
+  if (K.mode.symbols && Math.random() < SYMBOL_RATE) {
+    // 특수기호 (같은 기호는 연속 두 번까지만)
+    const symCandidates = SYMBOLS.filter(c => !(c === K.current && c === K.prev));
+    next = pickBalanced(symCandidates, K.shown);
+    K.shown[next] = (K.shown[next] || 0) + 1;
+    K.upperStreak = 0;
+  } else {
+    const candidates = LETTERS.filter(c => !(c === K.current.toLowerCase() && c === K.prev.toLowerCase()));
+    next = pickBalanced(candidates, K.shown);
+    K.shown[next] = (K.shown[next] || 0) + 1;
+    if (K.mode.caps) {
+      // 대문자는 연속 MAX_UPPER_STREAK번까지만, 넘으면 소문자로
+      const makeUpper = K.upperStreak < MAX_UPPER_STREAK && Math.random() < UPPER_RATE;
+      if (makeUpper) next = next.toUpperCase();
+      K.upperStreak = makeUpper ? K.upperStreak + 1 : 0;
+    }
+  }
+  K.prev = K.current;
+  K.current = next;
+  K.wrongNow = false;
+  clearTimeout(wrongTimer);
+  if (K.started && K.mode.limit) K.deadline = Date.now() + K.mode.limit;
+  renderKeys();
+}
+
+function renderKeys() {
+  // Shift가 필요한 글자(대문자, Shift 기호)는 힌트 색으로
+  const needsShift = K.current !== K.current.toLowerCase() || (SYMBOL_INFO[K.current] && SYMBOL_INFO[K.current].shift);
+  const isUpper = K.mode.capsHint && needsShift;
+  const cls = [isUpper ? 'upper' : '', K.wrongNow ? 'wrong' : ''].join(' ').trim();
+  document.getElementById('target').innerHTML =
+    `<span class="${cls}">${K.current}</span>`;
+  highlight(keysKB, K.current);
+  document.getElementById('keys-stats').textContent = statsText(K.stats);
+}
+
+function countMistake() {
+  K.stats.typos++;
+  K.stats.mistakes[K.current] = (K.stats.mistakes[K.current] || 0) + 1;
+}
+
+function keysInput(base, e, sym) {
+  if (!K.started) {
+    K.started = true;
+    if (K.mode.limit) K.deadline = Date.now() + K.mode.limit;
+    document.getElementById('timeout-msg').textContent = '';
+  }
+
+  // 대소문자 모드: Shift(또는 Caps Lock) 상태에 따라 대문자/소문자 결정
+  let typed = base;
+  if (sym) {
+    typed = e.shiftKey ? sym[1] : sym[0];       // 특수기호 키: Shift 여부로 결정
+  } else if (K.mode.caps) {
+    const upper = e.shiftKey !== e.getModifierState('CapsLock');
+    if (upper) typed = base.toUpperCase();
+  }
+  const target = K.mode.caps ? K.current : K.current.toLowerCase();
+
+  if (typed === target) {
+    K.stats.correct++;
+    nextLetter();
+  } else {
+    countMistake();
+    K.wrongNow = true;
+    renderKeys();
+    clearTimeout(wrongTimer);
+    wrongTimer = setTimeout(() => { K.wrongNow = false; renderKeys(); }, WRONG_MS);
+  }
+}
+
+// 시간 제한: 화면이 그려질 때마다 남은 시간을 확인
+function tick() {
+  if (screen === 'keys' && K.mode.limit && K.started) {
+    const left = K.deadline - Date.now();
+    const fill = document.getElementById('timer-fill');
+    fill.style.width = Math.max(0, left / K.mode.limit * 100) + '%';
+    fill.classList.toggle('low', left < K.mode.limit * 0.3);
+    if (left <= 0) {
+      // 시간이 다 되면 그 글자는 틀린 것으로 보고 다음 글자로
+      countMistake();
+      const msg = document.getElementById('timeout-msg');
+      msg.textContent = `시간 초과! (${K.current})`;
+      clearTimeout(timeoutMsgTimer);
+      timeoutMsgTimer = setTimeout(() => msg.textContent = '', 700);
+      nextLetter();
+    }
+  }
+  // 단어 연습 전문가 모드: 단어마다 제한 시간 (정답 처리 중에는 멈춤)
+  if (screen === 'words' && W.mode.limit && W.started && !W.locked && wordList.length) {
+    const left = W.deadline - Date.now();
+    const fill = document.getElementById('w-timer-fill');
+    fill.style.width = Math.max(0, left / W.limit * 100) + '%';
+    fill.classList.toggle('low', left < W.limit * 0.3);
+    if (left <= 0) {
+      // 시간이 다 되면 못 친 글자는 오타로 보고 다음 단어로
+      countMissing(targetWord(), W.typed.length);
+      const msg = document.getElementById('w-msg');
+      msg.textContent = `시간 초과! (${wordList[W.idx].ru})`;
+      clearTimeout(timeoutWordMsgTimer);
+      timeoutWordMsgTimer = setTimeout(() => msg.textContent = '', 1000);
+      nextWord();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// ════════════════════════════════════════════════════════
+// ── 5. 단어 연습 ────────────────────────────────────────
+// ════════════════════════════════════════════════════════
+// 단어 연습 모드 설정 (자판 연습의 MODES와 같은 구조)
+//   caps  : 단어 첫 글자를 대문자로 (Shift 필요, 입력한 글자의 대소문자를 구분)
+//   limit : 글자당 제한 시간 (밀리초, 1000 = 1초 / 0이면 제한 없음). 단어의 제한 시간 = limit × 글자 수
+//   showKB: 화면 키보드를 보여 주는지
+//   capsHint: 대문자일 때 글자 배경을 하늘색으로 알려 주는지
+//   incompleteWrong: 미완성(글자 수가 모자란 채로, 빈 입력 포함) 제출을 틀렸음으로 처리
+//   randomCase     : 첫 글자가 대문자일지 소문자일지 무작위로 (UPPER_RATE 확률). 대문자는 항상 맨 앞에서만 나옴
+//   instantWrong   : 틀린 글자를 치는 즉시 "미완성틀렸음" (더 칠 수 없고 Backspace로 그 글자만 지움)
+const WMODES = {
+  normal:  { name: '일반 모드',   caps: false, limit: 0,   showKB: true,  capsHint: false, incompleteWrong: false, randomCase: false, instantWrong: false },
+  skilled: { name: '숙련자 모드', caps: true,  limit: 0,   showKB: true,  capsHint: true,  incompleteWrong: true,  randomCase: false, instantWrong: false },
+  expert:  { name: '전문가 모드', caps: true,  limit: 0,   showKB: false, capsHint: false, incompleteWrong: true,  randomCase: true,  instantWrong: true  },
+};
+// 긴 글 연습 모드 설정: 모든 모드에서 대문자·소문자·기호를 문장에 적힌 그대로 쳐야 함
+const TMODES = {
+  normal:  { ...WMODES.normal,  caps: true, capsHint: true },
+  skilled: { ...WMODES.skilled },
+  expert:  { ...WMODES.expert,  randomCase: false },
+};
+let timeoutWordMsgTimer = null;
+
+let wordList = [];   // 연습할 수 있는 단어 [{ ru, ko }]
+
+// words.js · texts.js 한 줄 → { ru, ko, stress, pos, gender }  (칠 수 없는 글자가 있으면 null)
+//   ['вод+а', '물', '명사', '여성']  → 강세는 강세 모음 바로 앞에 +, 또는 모음 뒤에 강세 부호(́)
+//   isText(긴 글): 대소문자를 그대로 두고, 띄어쓰기와 특수기호도 허용
+function parseWord(item, isText) {
+  let ru = '', stressNext = false;
+  const stress = new Set();                 // 강세가 있는 자리 (문장은 여러 개)
+  const source = isText ? item[0].trim() : item[0].trim().toLowerCase();
+  for (const c of source) {
+    if (c === '+') { stressNext = true; continue; }                  // 다음 글자에 강세
+    if (c === '\u0301') { if (ru) stress.add(ru.length - 1); continue; } // 앞 글자에 강세
+    if (stressNext) { stress.add(ru.length); stressNext = false; }
+    ru += c;
+  }
+  const typable = c => CHAR_TO_CODE[c.toLowerCase()] || (isText && (c === ' ' || SYMBOL_INFO[c]));
+  if (!ru || ![...ru].every(typable)) return null;
+  return { ru, stress, ko: String(item[1] ?? '').trim(),
+           pos: String(item[2] ?? '').trim(), gender: String(item[3] ?? '').trim() };
+}
+
+// words.js(긴 글이면 texts.js)를 읽어서 칠 수 있는 것만 골라 둠
+function loadWords(isText) {
+  const skippedEl = document.getElementById('skipped');
+  const file = isText ? 'texts.js' : 'words.js';
+  const list = isText ? (typeof TEXTS === 'undefined' ? null : TEXTS)
+                      : (typeof WORDS === 'undefined' ? null : WORDS);
+  if (!Array.isArray(list)) {
+    skippedEl.textContent = file + ' 파일을 읽지 못했어요. 파일이 index.html과 같은 폴더에 있는지, ' +
+      '따옴표·쉼표·대괄호가 빠진 곳이 없는지 확인해 주세요.';
+    return [];
+  }
+  const ok = [], skipped = [];
+  list.forEach(item => {
+    if (!Array.isArray(item) || typeof item[0] !== 'string') return;
+    const w = parseWord(item, isText);
+    if (w) ok.push(w);
+    else if (item[0].trim()) skipped.push(item[0]);
+  });
+  skippedEl.textContent = skipped.length
+    ? `칠 수 없는 글자가 있어서 빠진 ${isText ? '문장' : '단어'}: ${skipped.join(', ')}` : '';
+  return ok;
+}
+
+const W = { isText: false, mode: WMODES.normal, started: false, deadline: 0, limit: 0, done: 0, stuck: false,
+            idx: -1, target: '', typed: '', locked: false, needErase: false, incomplete: false, penalized: new Set(), advanceTimer: null, count: 0, shown: {}, stats: newStats() };
+
+// 이번 단어에서 쳐야 하는 글자 (단어가 바뀔 때 한 번 정해 둠)
+//   대문자는 항상 첫 글자에만. 숙련자: 항상 대문자 / 전문가: 첫 글자가 대문자일지 소문자일지 무작위
+function makeTarget(ru) {
+  if (W.isText || !W.mode.caps) return ru;           // 긴 글은 적힌 그대로
+  const up = !W.mode.randomCase || Math.random() < UPPER_RATE;
+  return up ? ru[0].toUpperCase() + ru.slice(1) : ru;
+}
+function targetWord() { return W.target; }
+
+// 첫 입력(또는 제출)부터 시간 재기 시작
+function startWordClock() {
+  if (W.started) return;
+  W.started = true;
+  if (W.mode.limit) W.deadline = Date.now() + W.limit;
+}
+
+function startWords(modeKey = 'normal', isText = false) {
+  clearTimeout(W.advanceTimer);
+  clearTimeout(timeoutWordMsgTimer);
+  W.isText = isText;
+  W.mode = (isText ? TMODES : WMODES)[modeKey];
+  W.started = false;
+  W.done = 0;
+  document.getElementById('words-title').textContent = (isText ? '긴 글 연습 · ' : '단어 연습 · ') + W.mode.name;
+  document.getElementById('words-ru-title').textContent = isText ? 'Тренировка текста' : 'Тренировка слов';
+  document.querySelector('#words .back').dataset.go = isText ? 'text-menu' : 'words-menu';
+  document.getElementById('words').classList.toggle('text', isText);
+  document.getElementById('card').style.width = '';
+  setSymbolKeysActive(wordsKB, isText);                 // 긴 글에서만 기호 키와 스페이스바 사용
+  wordsKB.Space.classList.toggle('unused', !isText);
+  document.getElementById('words-kb').style.display = W.mode.showKB ? '' : 'none';
+  document.getElementById('w-expert-msg').style.display = W.mode.showKB ? 'none' : '';
+  document.getElementById('w-timer').style.display = W.mode.limit ? '' : 'none';   // 시간 제한이 없는 모드에서는 바를 숨김
+  document.getElementById('w-timer-fill').style.width = '100%';
+  document.getElementById('w-msg').textContent = W.mode.limit ? '첫 글자를 치면 시간이 흐르기 시작해요' : '';
+  document.getElementById('w-msg').style.display = W.mode.limit ? '' : 'none';
+  setShiftActive(wordsKB, W.mode.caps);
+  wordList = loadWords(isText);
+  W.idx = -1;
+  W.count = 0;
+  W.shown = {};
+  W.stats = newStats();
+  nextWord();
+}
+
+function nextWord() {
+  if (wordList.length === 0) {
+    document.getElementById('card-word').textContent = W.isText ? '문장이 없어요' : '단어가 없어요';
+    document.getElementById('card-meaning').textContent = W.isText ? 'texts.js에 문장을 추가해 주세요' : 'words.js에 단어를 추가해 주세요';
+    document.getElementById('card-input').textContent = '';
+    document.getElementById('card-tags').replaceChildren();
+    document.getElementById('card-count').textContent = '';
+    highlight(wordsKB, '');
+    return;
+  }
+  // 같은 단어가 연달아 나오지 않게 하고, 덜 나온 단어를 우선
+  let candidates = wordList.map((_, i) => i);
+  if (candidates.length > 1) candidates = candidates.filter(i => i !== W.idx);
+  W.idx = pickBalanced(candidates, W.shown);
+  W.shown[W.idx] = (W.shown[W.idx] || 0) + 1;
+  W.target = makeTarget(wordList[W.idx].ru);
+  W.typed = '';
+  W.locked = false;
+  W.needErase = false;
+  W.incomplete = false;
+  W.penalized = new Set();            // 미완성 제출로 이미 오타 처리된 자리 (이 단어에서만)
+  W.stuck = false;
+  ['card-word', 'card-input'].forEach(id => document.getElementById(id).classList.remove('shake'));   // 이전 흔들림이 새 화면에서 다시 재생되지 않게
+  W.count++;
+  if (W.mode.limit) {                 // 제한 시간: 기본 시간 + 글자 길이만큼 추가
+    W.limit = W.mode.limit * wordList[W.idx].ru.length;
+    if (W.started) W.deadline = Date.now() + W.limit;
+  }
+
+  // 카드가 옆에서 들어오는 효과
+  const card = document.getElementById('card');
+  card.classList.remove('enter');
+  void card.offsetWidth;
+  card.classList.add('enter');
+  card.style.width = W.isText ? '' : Math.max(340, wordList[W.idx].ru.length * CARD_PX_PER_CHAR + 80) + 'px';   // 글자 수에 비례해 카드가 길어짐 (기본 340px 이상)
+
+  renderWords();
+}
+
+// 성별 글자에 따라 태그 색을 정함 (남성=파랑, 여성=분홍, 중성=초록)
+function genderClass(g) {
+  return g.startsWith('남') ? 'm' : g.startsWith('여') ? 'f' : g.startsWith('중') ? 'n' : '';
+}
+
+function renderWords() {
+  const { ko, stress, pos, gender } = wordList[W.idx];
+  const ru = targetWord();
+  document.getElementById('card-count').textContent = `${W.count}번째 카드`;
+  const capHint = W.mode.caps && W.mode.capsHint;   // 첫 글자가 대문자(Shift 필요)임을 하늘색으로 알려 줌
+  const chars = [...ru].map((c, i) => {
+    const cls = [stress.has(i) ? 'stress' : '', c !== c.toLowerCase() ? 'cap' : '',
+                 capHint && (W.isText ? c !== c.toLowerCase() || SYMBOL_INFO[c]?.shift : i === 0) ? 'upper' : ''];
+    return c === ' ' ? '|' : `<span class="${cls.join(' ').trim()}">${c}</span>`;   // 강세는 ::after로 얹음
+  });
+  // 긴 글은 단어 중간에서 줄이 바뀌지 않게 단어끼리 묶음
+  document.getElementById('card-word').innerHTML = W.isText
+    ? chars.join('').split('|').map(w => `<span class="word">${w}</span>`).join(' ')
+    : chars.join('');
+  const wordEl = document.getElementById('card-word');
+  const inputEl = document.getElementById('card-input');
+  wordEl.classList.toggle('correct', W.locked);
+  inputEl.classList.toggle('correct', W.locked);
+  const bad = W.needErase || W.incomplete || W.stuck;          // 틀림·미완성(제출)·즉시틀림 상태면 고칠 때까지 빨간색 유지
+  wordEl.classList.toggle('wrong', bad);
+  inputEl.classList.toggle('wrong', bad);
+  inputEl.innerHTML = W.typed
+    ? [...W.typed].map((c, i) => `<span class="${c === ru[i] ? '' : c === ' ' ? 'bad space' : 'bad'}">${c}</span>`).join('')   // 틀린 글자만 빨갛게
+      + (W.locked ? '' : '<span class="caret"></span>')
+    : '<span class="placeholder">작성 후 Enter!</span>';
+  const tags = document.getElementById('card-tags');
+  tags.replaceChildren(...[[pos, ''], [gender, genderClass(gender)]].filter(([t]) => t).map(([t, cls]) => {
+    const el = document.createElement('span');
+    el.className = 'tag ' + cls;
+    el.textContent = t;
+    return el;
+  }));
+  document.getElementById('card-meaning').textContent = ko;
+  const needBack = W.stuck || W.needErase || (W.incomplete && !ru.startsWith(W.typed));   // 지워야 하는 상태
+  highlight(wordsKB, (W.locked || needBack) ? '' : ru[W.typed.length]);   // 다음에 칠 글자
+  if (needBack) wordsKB.Backspace.classList.add('hint');                  // 지워야 하면 Backspace 안내
+  else if (W.typed.length >= ru.length && !W.locked && !W.incomplete) wordsKB.Enter.classList.add('hint');   // 다 쳤으면 Enter 안내
+  document.getElementById('words-stats').textContent =
+    statsText(W.stats) + ` · 완성한 ${W.isText ? '문장' : '단어'} ${W.done}개`;
+}
+
+// 입력 줄과 단어 카드를 좌우로 흔들기 (제출했는데 틀렸을 때)
+function shakeWord() {
+  ['card-word', 'card-input'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('shake');
+    void el.offsetWidth;   // 애니메이션 다시 시작
+    el.classList.add('shake');
+  });
+}
+
+const CARD_PX_PER_CHAR = 34;   // 글자 하나당 카드가 늘어나는 폭 (px)
+const CORRECT_MS = 600;   // 정답이면 초록색으로 보여 주는 시간 (밀리초)
+
+// 글자 키: 입력 줄에 글자를 쌓음. 틀린 글자는 바로 빨갛게 보이고, 정확도·타수는 글자를 입력하는 순간 바로 계산
+function wordsInput(ch, e) {
+  if (wordList.length === 0 || W.locked) return;
+  if (W.stuck) return;                                      // 미완성틀렸음: Backspace로 그 글자를 지우기 전까지 입력 불가
+  startWordClock();
+  if (W.stats.startTime === null) W.stats.startTime = Date.now();
+  if (W.needErase) { W.typed = ''; W.needErase = false; }   // 틀림: 지우지 않고 치면 전체 삭제 후 이 글자부터 입력
+  W.incomplete = false;                                     // 미완성(제출): 이어서 치면 표시만 풀림
+  if (W.typed.length >= (W.isText ? targetWord().length + 10 : 30)) return;
+  let typed = ch;
+  if (W.mode.caps && e && (e.shiftKey !== e.getModifierState('CapsLock'))) typed = ch.toUpperCase();
+  const expected = targetWord()[W.typed.length];            // 이 자리에 칠 글자 (글자 수를 넘겨 치면 undefined)
+  if (W.penalized.has(W.typed.length)) { /* 미완성 제출로 이미 오타 처리된 자리: 정확도·타수에 다시 반영하지 않음 */ }
+  else if (typed === expected) W.stats.correct++;
+  else {
+    W.stats.typos++;
+    const c = expected ?? typed;
+    W.stats.mistakes[c] = (W.stats.mistakes[c] || 0) + 1;
+  }
+  W.typed += typed;
+  if (W.mode.instantWrong && typed !== expected) {          // 전문가 모드: 틀리면 즉시 미완성틀렸음
+    W.stuck = true;
+    renderWords();
+    shakeWord();
+    return;
+  }
+  renderWords();
+}
+
+function wordsBackspace() {
+  if (wordList.length === 0 || W.locked) return;
+  if (W.needErase) { W.typed = ''; W.needErase = false; }   // 틀림: 모든 글자 삭제
+  else W.typed = W.typed.slice(0, -1);                      // 그 외(미완성·미완성제출 포함)에는 한 글자만 삭제
+  W.stuck = false;                                          // 즉시틀림은 틀린 그 글자를 지우면 풀림
+  W.incomplete = false;
+  renderWords();
+}
+
+// Enter: 제출. 맞으면 초록색으로 바뀐 뒤 다음 단어, 틀리면 틀렸음.
+//   용어: 틀림 = 글자 수는 맞는데 글자가 다름 / 미완성 = 글자 수가 안 맞은 채 제출 / 미완성제출 = 아무것도 안 쓰고 제출
+//   미완성(제출): 일반 모드는 흔들리기만 하고 점수 그대로, 숙련자·전문가 모드는 빨간색 + 못 친 글자를 오타로 계산
+//   틀림: Backspace나 글자 입력 시 모든 글자가 지워짐
+function wordsSubmit() {
+  if (wordList.length === 0 || W.locked) return;
+  startWordClock();
+  if (W.needErase || W.incomplete || W.stuck) {   // 틀린 뒤에는 고치기(입력·Backspace) 전까지 다시 제출 불가 (정확도에도 반영 안 됨)
+    const el = document.getElementById('card-input');
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    return;
+  }
+  const word = targetWord();
+  if (W.typed.length < word.length) {
+    if (!W.mode.incompleteWrong) {    // 일반 모드 미완성: 단어만 흔들리고 색·점수는 그대로
+      shakeWord();
+      return;
+    }
+    countMissing(word, W.typed.length);   // 숙련자·전문가 모드 미완성·미완성제출: 못 친 글자를 오타로 세고 빨간색 표시
+    W.incomplete = true;
+    renderWords();
+    shakeWord();
+    return;
+  }
+  if (W.typed === word) {
+    W.locked = true;
+    W.done++;
+    renderWords();
+    W.advanceTimer = setTimeout(nextWord, CORRECT_MS);
+    return;
+  }
+  W.needErase = true;
+  renderWords();
+  shakeWord();
+}
+
+// 못 친 글자(from번째부터 끝까지)를 오타로 계산
+function countMissing(word, from) {
+  for (let i = from; i < word.length; i++) {
+    W.penalized.add(i);
+    W.stats.typos++;
+    W.stats.mistakes[word[i]] = (W.stats.mistakes[word[i]] || 0) + 1;
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// ── 5-1. 메인 화면 연출 ─────────────────────────────────
+// ════════════════════════════════════════════════════════
+// 긴 글 연습 아래에 돌아가며 나오는 도움말 (문구는 자유롭게 추가·수정)
+const TIPS = [
+  '대소문자를 정확히 구분하도록 해요.',
+  'Ё/ё를 입력할 때 Esc 키를 잘못 누르지 않도록 주의하세요.',
+  'Здравствуйте. Как ваш день?',
+];
+const TIP_INTERVAL = 5000;   // 도움말이 바뀌는 간격 (밀리초)
+
+const tipEl = document.getElementById('tip');
+let tipIdx = Math.floor(Math.random() * TIPS.length);
+tipEl.textContent = TIPS[tipIdx];
+setInterval(() => {
+  if (screen !== 'main' || TIPS.length < 2) return;
+  tipEl.classList.add('fade');
+  setTimeout(() => {
+    tipIdx = (tipIdx + 1) % TIPS.length;
+    tipEl.textContent = TIPS[tipIdx];
+    tipEl.classList.remove('fade');
+  }, 400);
+}, TIP_INTERVAL);
+
+// 제목 글자가 차례로 출렁
+const titleEl = document.querySelector('#main h1');
+titleEl.innerHTML = [...titleEl.textContent].map((c, i) =>
+  c === ' ' ? ' ' : `<span style="animation-delay:${i * 0.12}s">${c}</span>`).join('');
+
+// 러시아 글자들이 배경에서 둥둥 떠오름
+const floatBg = document.getElementById('float-bg');
+for (let i = 0; i < 22; i++) {
+  const el = document.createElement('span');
+  const ch = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+  el.className = 'float-ch';
+  el.textContent = Math.random() < 0.5 ? ch.toUpperCase() : ch;
+  el.style.left = Math.random() * 96 + '%';
+  el.style.fontSize = (1.6 + Math.random() * 2.6) + 'rem';
+  el.style.animationDuration = (9 + Math.random() * 9) + 's';
+  el.style.animationDelay = (-Math.random() * 18) + 's';   // 처음부터 화면에 흩어져 있도록
+  floatBg.appendChild(el);
+}
+
+// ── 6. 키 입력 처리 ─────────────────────────────────────
+// event.code는 OS 자판 설정과 상관없이 "물리적인 키 위치"를 알려줌
+document.addEventListener('keydown', e => {
+  if (e.code === 'Escape') {                         // Esc로 한 단계 뒤로
+    if (screen === 'keys') return show('keys-menu');
+    if (screen === 'words') return show(W.isText ? 'text-menu' : 'words-menu');
+    if (screen !== 'main') return show('main');
+    return;
+  }
+  if (screen !== 'keys' && screen !== 'words') return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;    // 단축키는 막지 않음
+  if (screen === 'words' && (e.code === 'Enter' || e.code === 'NumpadEnter')) { e.preventDefault(); if (e.repeat) return; return wordsSubmit(); }   // 꾹 눌러 반복되는 Enter는 무시
+  if (screen === 'words' && e.code === 'Backspace') { e.preventDefault(); return wordsBackspace(); }
+  const isText = screen === 'words' && W.isText;
+  const ch = isText && e.code === 'Space' ? ' ' : CODE_TO_CHAR[e.code];
+  const sym = ((screen === 'keys' && K.mode.symbols) || isText) ? SYMBOL_KEYS[e.code] : undefined;
+  if (ch === undefined && !sym) return;
+  e.preventDefault();
+
+  if (screen === 'keys') {
+    if (K.stats.startTime === null) K.stats.startTime = Date.now();   // 첫 키부터 시간 재기
+    keysInput(ch, e, sym);
+  } else {
+    wordsInput(sym ? sym[e.shiftKey ? 1 : 0] : ch, e);   // 기호 키는 Shift 여부로 결정
+  }
+});
+
+// 손을 멈추면 빠르기가 떨어지는 게 보이도록 1초마다 갱신
+setInterval(() => {
+  if (screen === 'keys') document.getElementById('keys-stats').textContent = statsText(K.stats);
+  if (screen === 'words' && wordList.length) renderWords();
+}, 1000);
+</script>
+</body>
+</html>
