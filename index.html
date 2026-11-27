@@ -30,7 +30,7 @@
   #notice { margin-top: 20px; min-height: 1.4em; color: #c0392b; }
   /* 메인 화면 연출: 떠오르는 러시아 글자 + 출렁이는 제목 + 도움말 */
   #main { position: relative; overflow: hidden; }
-  #main > *:not(#float-bg):not(#footer):not(#pc-notice):not(#upd-btn):not(#upd-panel):not(#sg-btn) { position: relative; z-index: 1; }
+  #main > *:not(#float-bg):not(#footer):not(#pc-notice):not(#upd-btn):not(#upd-panel) { position: relative; z-index: 1; }
   #float-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
   .float-ch { position: absolute; bottom: -5rem; color: #5b6bd6; opacity: 0;
               animation: floatUp linear infinite; user-select: none; }
@@ -155,9 +155,9 @@
   /* ── 관리자 로그인 · 업데이트 게시판 ── */
   #admin-link { background: none; border: none; color: #b5b5ba; font-size: 0.8rem; cursor: pointer; margin-top: 2px; }
   #admin-link:hover { color: #666; text-decoration: underline; }
-  #admin-modal, #over-modal, #leave-modal { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,0.45);
+  #admin-modal, #over-modal { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,0.45);
                  display: flex; align-items: center; justify-content: center; }
-  #admin-modal[hidden], #over-modal[hidden], #leave-modal[hidden] { display: none; }
+  #admin-modal[hidden], #over-modal[hidden] { display: none; }
   .modal-box { width: 300px; max-width: 90vw; padding: 22px; box-sizing: border-box; background: #fff;
                border-radius: 14px; box-shadow: 0 8px 28px rgba(0,0,0,0.25); }
   .modal-box p { margin: 0 0 12px; line-height: 1.5; }
@@ -178,7 +178,7 @@
                                            border: 1px solid #ccc; border-radius: 8px; }
   #b-version { width: 90px; }
   #b-title { flex: 1; }
-  #b-body, #sg-text { width: 100%; min-height: 110px; resize: vertical; }
+  #b-body { width: 100%; min-height: 110px; resize: vertical; }
   .board-btns { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
   #board-msg { color: #c0392b; font-size: 0.85rem; }
   .post { background: #fff; border-radius: 12px; padding: 14px 16px; margin-top: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
@@ -188,11 +188,10 @@
   .post-body { margin-top: 8px; white-space: pre-wrap; line-height: 1.55; color: #444; font-size: 0.95rem; }
   .post-actions { margin-top: 8px; display: flex; gap: 6px; justify-content: flex-end; }
   .post-actions button { padding: 4px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; font-size: 0.8rem; }
-  #upd-btn, #sg-btn { position: absolute; top: 16px; z-index: 3; padding: 8px 14px; border: 1px solid #bbb;
+  #upd-btn { position: absolute; top: 16px; z-index: 3; padding: 8px 14px; border: 1px solid #bbb;
              border-radius: 999px; background: #fff; cursor: pointer; font-size: 0.9rem; }
   #upd-btn { right: 16px; }
-  #sg-btn { left: 16px; }
-  #upd-btn:hover, #sg-btn:hover { background: #ffe58a; border-color: #e0b800; }
+  #upd-btn:hover { background: #ffe58a; border-color: #e0b800; }
   #upd-panel { position: absolute; top: 60px; right: 16px; z-index: 3; width: 340px; max-width: calc(100vw - 32px);
                max-height: 65vh; overflow-y: auto; box-sizing: border-box; padding: 14px; background: #f9f9fb;
                border: 1px solid #ccc; border-radius: 14px; box-shadow: 0 8px 28px rgba(0,0,0,0.2); }
@@ -215,11 +214,6 @@
   #over-letters { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; min-height: 1.6em; }
   #over-letters span { background: #fde2e8; color: #be123c; border-radius: 999px; padding: 3px 10px; font-size: 0.95rem; }
   .over-box .modal-actions { justify-content: center; margin-top: 16px; }
-  #sg-count { color: #999; font-size: 0.8rem; }
-  #sg-msg { font-size: 0.85rem; }
-  .sg-note { margin: 10px 0 0; color: #888; font-size: 0.8rem; }
-  .inbox-title { font-size: 1.1rem; margin: 28px 0 4px; }
-  .inbox-note { margin: 0; color: #888; font-size: 0.8rem; }
   .board-empty { text-align: center; color: #999; margin-top: 24px; }
 </style>
 </head>
@@ -228,7 +222,6 @@
 <!-- ── 메인 화면 ─────────────────────────────────────── -->
 <div id="main" class="screen active">
   <div id="float-bg"></div>
-  <button id="sg-btn" data-go="suggest">💬 건의하기</button>
   <button id="upd-btn">📢 업데이트</button>
   <div id="upd-panel" hidden>
     <div class="upd-head"><b>📢 업데이트 소식</b><button id="upd-close" aria-label="닫기">✕</button></div>
@@ -385,25 +378,6 @@
   <div id="skipped"></div>
 </div>
 
-<!-- ── 건의하기 (익명, 개발자만 열람) ─────────────────── -->
-<div id="suggest" class="screen">
-  <button class="back" id="sg-back">← 메인으로</button>
-  <p class="ru-title">Предложения</p>
-  <h1>건의하기</h1>
-  <div class="board-wrap">
-    <div class="board-form">
-      <textarea id="sg-text" maxlength="500" placeholder="개발자에게 전하고 싶은 말을 적어 주세요. (건의, 오류 제보, 단어·문장 추가 요청 등)"></textarea>
-      <div class="board-btns">
-        <button id="sg-send" class="primary">보내기</button>
-        <span id="sg-count">0 / 500</span>
-        <span id="sg-msg"></span>
-      </div>
-      <p class="sg-note">건의는 익명으로 제보되며 개인정보를 함께 보내지 않도록 주의하세요.</p>
-      <p class="sg-note" id="sg-left"></p>
-    </div>
-  </div>
-</div>
-
 <!-- ── 업데이트 게시판 (관리자 전용) ───────────────────── -->
 <div id="board" class="screen">
   <button class="back" data-go="main">← 메인으로</button>
@@ -425,7 +399,6 @@
       </div>
     </div>
     <div id="board-list"></div>
-    <div id="inbox"></div>
   </div>
 </div>
 
@@ -449,17 +422,6 @@
   </div>
 </div>
 
-<!-- 건의 작성 중 나가기 확인 -->
-<div id="leave-modal" hidden>
-  <div class="modal-box">
-    <p>정말 창을 종료할까요? 내용은 저장되지 않아요.</p>
-    <div class="modal-actions">
-      <button id="leave-cancel">취소</button>
-      <button id="leave-ok" class="primary">나가기</button>
-    </div>
-  </div>
-</div>
-
 <!-- 관리자 로그인 -->
 <div id="admin-modal" hidden>
   <div class="modal-box">
@@ -477,8 +439,6 @@
 <script src="words.js"></script>
 <!-- 업데이트 소식 (같은 폴더에 updates.js가 있어야 해요) -->
 <script src="updates.js"></script>
-<!-- 건의 블랙리스트(금칙어) (같은 폴더에 blacklist.js가 있어야 해요) -->
-<script src="blacklist.js"></script>
 <!-- 긴 글 연습용 문장 목록 (같은 폴더에 texts.js가 있어야 해요) -->
 <script src="texts.js"></script>
 
@@ -699,8 +659,10 @@ window.addEventListener('blur', () => document.querySelectorAll('.key.pressed').
 // ── 3-1. 연습 종료(게임 오버) ───────────────────────────
 // ════════════════════════════════════════════════════════
 // 각 메뉴의 '연습 종료' 스위치를 켜면: 왼쪽 위에 하트 3개 → 틀릴 때마다 하나씩 → 0이 되면 게임 오버
-//   자판 연습: 틀린 키를 누르거나 시간이 초과될 때마다 1개
-//   단어·긴 글: 틀린 글자를 칠 때, 덜 친 채 제출할 때, 시간이 초과될 때마다 1개
+//   하트는 '틀림'일 때만 깎여요. 미완성(덜 친 채 제출)이나 시간 초과는 하트를 깎지 않아요.
+//   자판 연습: 틀린 키를 누를 때마다 1개
+//   단어·긴 글: 빨갛게 흔들리는 '틀림' 상태가 될 때마다 1개
+//     (글자 수를 맞춰 Enter로 틀리게 제출했을 때 / 전문가 모드에서 틀린 글자를 친 순간)
 const MAX_HEARTS = 3;
 const STREAK_FOR_HEART = 10;   // 이만큼 연속으로 맞히면 하트 1개 회복 (하트는 최대 MAX_HEARTS개)
 //   연속 정답: 자판 연습은 맞게 누른 키, 단어·긴 글은 틀린 글자 없이 맞게 제출한 단어·문장. 한 번이라도 틀리면 0부터 다시
@@ -722,10 +684,17 @@ function renderHearts() {
   }));
 }
 
-function loseHeart() {
+// 틀리지는 않았지만 못 친 경우(미완성·시간 초과): 하트는 그대로, 연속 정답만 끊김
+function markMiss() {
   if (!G.on || G.over) return;
   G.streak = 0;
   G.clean = false;   // 이 단어는 연속 정답에 안 셈
+}
+
+// 틀림(틀린 글자·틀린 키)일 때만 하트 차감
+function loseHeart() {
+  if (!G.on || G.over) return;
+  markMiss();
   G.hearts--;
   renderHearts();
   const lost = document.getElementById('hearts').children[G.hearts];
@@ -850,10 +819,11 @@ function renderKeys() {
   document.getElementById('keys-stats').textContent = statsText(K.stats);
 }
 
-function countMistake() {
+function countMistake(timedOut) {
   K.stats.typos++;
   K.stats.mistakes[K.current] = (K.stats.mistakes[K.current] || 0) + 1;
-  loseHeart();
+  if (timedOut) markMiss();   // 시간 초과는 틀림이 아니라서 하트는 안 깎임
+  else loseHeart();
 }
 
 function keysInput(base, e, sym) {
@@ -894,8 +864,8 @@ function tick() {
     fill.style.width = Math.max(0, left / K.mode.limit * 100) + '%';
     fill.classList.toggle('low', left < K.mode.limit * 0.3);
     if (left <= 0) {
-      // 시간이 다 되면 그 글자는 틀린 것으로 보고 다음 글자로
-      countMistake();
+      // 시간이 다 되면 그 글자는 틀린 것으로 보고 다음 글자로 (하트는 안 깎임)
+      countMistake(true);
       const msg = document.getElementById('timeout-msg');
       msg.textContent = `시간 초과! (${K.current})`;
       clearTimeout(timeoutMsgTimer);
@@ -1180,11 +1150,12 @@ function wordsInput(ch, e) {
     W.stats.typos++;
     const c = expected ?? typed;
     W.stats.mistakes[c] = (W.stats.mistakes[c] || 0) + 1;
-    loseHeart();
+    markMiss();   // 글자를 틀리게 친 것만으로는 하트가 안 깎여요 (연속 정답만 끊김). 하트는 '틀림' 상태가 될 때 깎여요
   }
   W.typed += typed;
   if (W.mode.instantWrong && typed !== expected) {          // 전문가 모드: 틀리면 즉시 미완성틀렸음
     W.stuck = true;
+    loseHeart();   // 빨갛게 흔들리는 '틀림' 상태가 된 순간 하트 차감
     renderWords();
     shakeWord();
     return;
@@ -1234,6 +1205,7 @@ function wordsSubmit() {
     return;
   }
   W.needErase = true;
+  loseHeart();   // 틀리게 제출 → 빨갛게 흔들리는 '틀림' 상태가 된 순간 하트 차감
   renderWords();
   shakeWord();
 }
@@ -1245,7 +1217,7 @@ function countMissing(word, from) {
     W.stats.typos++;
     W.stats.mistakes[word[i]] = (W.stats.mistakes[word[i]] || 0) + 1;
   }
-  if (from < word.length) loseHeart();   // 못 친 글자가 있으면 하트는 한 번만 깎임
+  if (from < word.length) markMiss();    // 미완성·시간 초과는 틀림이 아니라서 하트는 안 깎임 (연속 정답만 끊김)
 }
 
 // ════════════════════════════════════════════════════════
@@ -1294,7 +1266,9 @@ for (let i = 0; i < 22; i++) {
 // ════════════════════════════════════════════════════════
 // ── 5-2. 관리자 · 업데이트 게시판 ───────────────────────
 // ════════════════════════════════════════════════════════
-const ADMIN_PASSWORD = 'dks59@_pp8';  
+// ※ 서버 없이 이 파일만으로 돌아가는 방식이라 '진짜 보안'은 아니에요.
+//   비밀번호는 코드에 그대로 보이고, 글은 이 브라우저(localStorage)에만 저장돼요.
+const ADMIN_PASSWORD = 'admin1234';   // ← 꼭 바꿔서 쓰세요
 const BOARD_KEY = 'ruTypingUpdates';
 const ADMIN_KEY = 'ruTypingAdmin';
 const FILE_UPDATES = (typeof UPDATES !== 'undefined' && Array.isArray(UPDATES)) ? UPDATES : [];   // updates.js
@@ -1341,7 +1315,6 @@ function tryLogin() {
     closeLogin();
     applyAdmin();
     renderBoard();
-    renderInbox();
   } else {
     $('admin-err').textContent = '비밀번호가 맞지 않아요.';
     $('admin-pw').select();
@@ -1425,7 +1398,7 @@ $('b-submit').addEventListener('click', () => {
 });
 $('b-cancel').addEventListener('click', resetForm);
 
-document.querySelector('[data-go="board"]').addEventListener('click', () => { resetForm(); renderBoard(); renderInbox(); });
+document.querySelector('[data-go="board"]').addEventListener('click', () => { resetForm(); renderBoard(); });
 applyAdmin();
 resetForm();
 renderBoard();
@@ -1465,145 +1438,10 @@ $('b-export').addEventListener('click', () => {
   $('board-msg').textContent = 'updates.js를 내려받았어요. 기존 파일을 덮어쓰세요.';
 });
 
-// ── 익명 건의함 ─────────────────────────────────────────
-// 건의는 SUGGEST_ENDPOINT(받는 곳 주소)로 메시지 내용만 보내요. 이름·계정 정보는 보내지 않아요.
-//   ★ 이 주소가 비어 있으면 '테스트 모드'예요: 건의가 이 브라우저(localStorage)에만 저장되고, 개발자에게는 전달되지 않아요.
-//   ★ 진짜로 받으려면 JSON을 받아 주는 곳의 주소를 넣어야 해요. 예) Formspree: 'https://formspree.io/f/xxxxxxxx'
-//     → 건의는 그 서비스(메일·대시보드)에서 개발자만 볼 수 있어요.
-const SUGGEST_ENDPOINT = '';
-const SUGGEST_MAX = 500;            // 글자 수 제한
-const SUGGEST_COOLDOWN = 30000;     // 연속 전송 방지 (밀리초)
-const SUGGEST_DAILY_MAX = 5;        // 하루에 보낼 수 있는 최대 횟수 (이 브라우저 기준)
-const SUGGEST_DAY_KEY = 'ruTypingSuggestDay';
-const INBOX_KEY = 'ruTypingInbox';
-const SUGGEST_LAST_KEY = 'ruTypingSuggestLast';
-let inbox = (() => {
-  try { const a = JSON.parse(safe(() => localStorage.getItem(INBOX_KEY), null) || '[]'); return Array.isArray(a) ? a : []; }
-  catch { return []; }
-})();
-function saveInbox() { safe(() => localStorage.setItem(INBOX_KEY, JSON.stringify(inbox))); }
-
-function ymd() { return new Date().toLocaleDateString('sv-SE'); }
-function suggestsToday() {
-  try { const d = JSON.parse(safe(() => localStorage.getItem(SUGGEST_DAY_KEY), null) || 'null'); return d && d.date === ymd() ? d.count : 0; }
-  catch { return 0; }
-}
-function addSuggestToday() { safe(() => localStorage.setItem(SUGGEST_DAY_KEY, JSON.stringify({ date: ymd(), count: suggestsToday() + 1 }))); }
-const SG_PLACEHOLDER = $('sg-text').getAttribute('placeholder');
-// 오늘 횟수를 다 썼으면 입력창과 보내기 버튼을 완전히 막음
-function applySuggestLock() {
-  const locked = suggestsToday() >= SUGGEST_DAILY_MAX;
-  $('sg-text').disabled = locked;
-  $('sg-send').disabled = locked;
-  $('sg-text').setAttribute('placeholder', locked ? '오늘은 건의를 모두 보냈어요. 내일 다시 이용해 주세요.' : SG_PLACEHOLDER);
-}
-function updateSuggestLeft() {
-  $('sg-left').textContent = `오늘 남은 횟수 ${Math.max(0, SUGGEST_DAILY_MAX - suggestsToday())} / ${SUGGEST_DAILY_MAX}`;
-  applySuggestLock();
-}
-
-// 블랙리스트(blacklist.js)에 있는 말이 들어 있는지 (띄어쓰기·기호·대소문자는 무시)
-function hasBlacklisted(text) {
-  const list = (typeof BLACKLIST !== 'undefined' && Array.isArray(BLACKLIST)) ? BLACKLIST : [];
-  const norm = t => String(t).toLowerCase().replace(/[\s.,!?'"~_*·\-]+/g, '');
-  const body = norm(text);
-  return list.some(w => norm(w) && body.includes(norm(w)));
-}
-
-function suggestMsg(text, ok) { const el = $('sg-msg'); el.textContent = text; el.style.color = ok ? '#2a9d4a' : '#c0392b'; }
-function updateSuggestCount() { $('sg-count').textContent = $('sg-text').value.length + ' / ' + SUGGEST_MAX; }
-$('sg-text').addEventListener('input', updateSuggestCount);
-
-$('sg-send').addEventListener('click', async () => {
-  const text = $('sg-text').value.trim();
-  if (!text) return suggestMsg('내용을 적어 주세요.', false);
-  if (hasBlacklisted(text)) return suggestMsg('사용할 수 없는 표현이 포함되어 있어요. 내용을 고쳐서 다시 보내 주세요.', false);
-  if (suggestsToday() >= SUGGEST_DAILY_MAX) return suggestMsg(`오늘은 건의를 모두 보냈어요. 내일 다시 보내 주세요. (하루 최대 ${SUGGEST_DAILY_MAX}번)`, false);
-  const last = Number(safe(() => localStorage.getItem(SUGGEST_LAST_KEY), null)) || 0;
-  const wait = SUGGEST_COOLDOWN - (Date.now() - last);
-  if (wait > 0) return suggestMsg(`잠시 후에 다시 보내 주세요. (${Math.ceil(wait / 1000)}초)`, false);
-  const btn = $('sg-send');
-  btn.disabled = true;
-  try {
-    if (SUGGEST_ENDPOINT) {
-      const res = await fetch(SUGGEST_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ message: text.slice(0, SUGGEST_MAX), version: VERSION }),
-      });
-      if (!res.ok) throw new Error(res.status);
-      suggestMsg('건의가 전달되었어요. 고마워요!', true);
-    } else {
-      inbox.push({ id: Date.now(), text: text.slice(0, SUGGEST_MAX), date: new Date().toLocaleString('sv-SE') });
-      saveInbox();
-      suggestMsg('테스트 모드: 이 브라우저에만 저장됐어요. (개발자에게는 전달되지 않아요)', true);
-    }
-    safe(() => localStorage.setItem(SUGGEST_LAST_KEY, String(Date.now())));
-    addSuggestToday();
-    updateSuggestLeft();
-    $('sg-text').value = '';
-    updateSuggestCount();
-  } catch {
-    suggestMsg('보내지 못했어요. 잠시 후 다시 시도해 주세요.', false);
-  } finally {
-    btn.disabled = false;
-    applySuggestLock();   // 5번을 다 보냈으면 다시 막음
-  }
-});
-
-// 건의 화면 나가기: 쓰던 내용이 있으면 먼저 물어봄 (Esc, 뒤로가기 버튼 공통)
-function leaveSuggest() {
-  $('sg-text').value = '';
-  $('sg-msg').textContent = '';
-  updateSuggestCount();
-  $('leave-modal').hidden = true;
-  show('main');
-}
-function tryLeaveSuggest() {
-  if ($('sg-text').value.trim()) { $('leave-modal').hidden = false; $('leave-cancel').focus(); }
-  else leaveSuggest();
-}
-$('sg-back').addEventListener('click', tryLeaveSuggest);
-$('leave-cancel').addEventListener('click', () => { $('leave-modal').hidden = true; $('sg-text').focus(); });
-$('leave-ok').addEventListener('click', leaveSuggest);
-document.querySelector('[data-go="suggest"]').addEventListener('click', updateSuggestLeft);
-updateSuggestLeft();
-
-// 관리자 화면의 '받은 건의' (테스트 모드에서만 목록이 보여요)
-function renderInbox() {
-  const box = $('inbox');
-  box.replaceChildren();
-  if (!isAdmin) return;
-  box.append(mk('h2', 'inbox-title', '📬 받은 건의'));
-  if (SUGGEST_ENDPOINT) {
-    box.append(mk('p', 'inbox-note', '건의는 연결된 서비스(받는 곳)에서 확인하세요. 이 화면에는 표시되지 않아요.'));
-    return;
-  }
-  box.append(mk('p', 'inbox-note', '테스트 모드 — 이 브라우저에서 보낸 건의만 보여요.'));
-  if (!inbox.length) { box.append(mk('p', 'board-empty', '받은 건의가 없어요.')); return; }
-  inbox.slice().reverse().forEach(m => {
-    const item = mk('div', 'post');
-    item.append(mk('div', 'post-date', m.date || ''), mk('div', 'post-body', m.text || ''));
-    const acts = mk('div', 'post-actions');
-    const del = mk('button', '', '삭제');
-    del.addEventListener('click', () => {
-      if (!confirm('이 건의를 삭제할까요?')) return;
-      inbox = inbox.filter(x => x.id !== m.id);
-      saveInbox();
-      renderInbox();
-    });
-    acts.append(del);
-    item.append(acts);
-    box.append(item);
-  });
-}
-
 // ── 6. 키 입력 처리 ─────────────────────────────────────
 // event.code는 OS 자판 설정과 상관없이 "물리적인 키 위치"를 알려줌
 document.addEventListener('keydown', e => {
   if (e.code === 'Escape') {                         // Esc로 한 단계 뒤로
-    if (!$('leave-modal').hidden) { $('leave-modal').hidden = true; $('sg-text').focus(); return; }   // 확인 창이 떠 있으면 닫기
-    if (screen === 'suggest') return tryLeaveSuggest();                                              // 쓰던 내용이 있으면 먼저 물어봄
     if (screen === 'keys') return show('keys-menu');
     if (screen === 'words') return show(W.isText ? 'text-menu' : 'words-menu');
     if (screen !== 'main') return show('main');
