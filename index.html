@@ -30,7 +30,7 @@
   #notice { margin-top: 20px; min-height: 1.4em; color: #c0392b; }
   /* 메인 화면 연출: 떠오르는 러시아 글자 + 출렁이는 제목 + 도움말 */
   #main { position: relative; overflow: hidden; }
-  #main > *:not(#float-bg):not(#footer):not(#pc-notice) { position: relative; z-index: 1; }
+  #main > *:not(#float-bg):not(#footer):not(#pc-notice):not(#upd-btn):not(#upd-panel):not(#sg-btn) { position: relative; z-index: 1; }
   #float-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
   .float-ch { position: absolute; bottom: -5rem; color: #5b6bd6; opacity: 0;
               animation: floatUp linear infinite; user-select: none; }
@@ -149,6 +149,78 @@
                             white-space: pre-wrap; overflow-wrap: anywhere; }
   #card-input span.bad.space { background: #ff9b9b; }   /* 잘못 친 띄어쓰기도 보이게 */
   #skipped { margin-top: 14px; color: #c0392b; font-size: 0.85rem; max-width: 600px; text-align: center; }
+
+  .toggle + .toggle { margin-top: 16px; }
+
+  /* ── 관리자 로그인 · 업데이트 게시판 ── */
+  #admin-link { background: none; border: none; color: #b5b5ba; font-size: 0.8rem; cursor: pointer; margin-top: 2px; }
+  #admin-link:hover { color: #666; text-decoration: underline; }
+  #admin-modal, #over-modal, #leave-modal { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,0.45);
+                 display: flex; align-items: center; justify-content: center; }
+  #admin-modal[hidden], #over-modal[hidden], #leave-modal[hidden] { display: none; }
+  .modal-box { width: 300px; max-width: 90vw; padding: 22px; box-sizing: border-box; background: #fff;
+               border-radius: 14px; box-shadow: 0 8px 28px rgba(0,0,0,0.25); }
+  .modal-box p { margin: 0 0 12px; line-height: 1.5; }
+  .modal-box h2 { margin: 0 0 14px; font-size: 1.15rem; }
+  .modal-box input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 1rem;
+                     border: 1px solid #bbb; border-radius: 8px; }
+  #admin-err { min-height: 1.4em; margin-top: 6px; color: #c0392b; font-size: 0.85rem; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+  .modal-actions button, .board-btns button { padding: 8px 14px; border: 1px solid #bbb; border-radius: 8px;
+                                              background: #fff; cursor: pointer; font-size: 0.95rem; }
+  .modal-actions button.primary, .board-btns button.primary { background: #f2c200; border-color: #e0b800; }
+  #board { justify-content: flex-start; }
+  .board-wrap { width: 640px; max-width: 94vw; margin-top: 16px; }
+  #board-sub { margin: 6px 0 0; color: #888; font-size: 0.85rem; }
+  .board-form { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+  .board-form .line { display: flex; gap: 8px; margin-bottom: 8px; }
+  .board-form input, .board-form textarea { box-sizing: border-box; padding: 9px; font: inherit; font-size: 0.95rem;
+                                           border: 1px solid #ccc; border-radius: 8px; }
+  #b-version { width: 90px; }
+  #b-title { flex: 1; }
+  #b-body, #sg-text { width: 100%; min-height: 110px; resize: vertical; }
+  .board-btns { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  #board-msg { color: #c0392b; font-size: 0.85rem; }
+  .post { background: #fff; border-radius: 12px; padding: 14px 16px; margin-top: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .post-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .post-head h3 { margin: 0; font-size: 1.05rem; flex: 1; }
+  .post-date { color: #999; font-size: 0.8rem; }
+  .post-body { margin-top: 8px; white-space: pre-wrap; line-height: 1.55; color: #444; font-size: 0.95rem; }
+  .post-actions { margin-top: 8px; display: flex; gap: 6px; justify-content: flex-end; }
+  .post-actions button { padding: 4px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; font-size: 0.8rem; }
+  #upd-btn, #sg-btn { position: absolute; top: 16px; z-index: 3; padding: 8px 14px; border: 1px solid #bbb;
+             border-radius: 999px; background: #fff; cursor: pointer; font-size: 0.9rem; }
+  #upd-btn { right: 16px; }
+  #sg-btn { left: 16px; }
+  #upd-btn:hover, #sg-btn:hover { background: #ffe58a; border-color: #e0b800; }
+  #upd-panel { position: absolute; top: 60px; right: 16px; z-index: 3; width: 340px; max-width: calc(100vw - 32px);
+               max-height: 65vh; overflow-y: auto; box-sizing: border-box; padding: 14px; background: #f9f9fb;
+               border: 1px solid #ccc; border-radius: 14px; box-shadow: 0 8px 28px rgba(0,0,0,0.2); }
+  #upd-panel[hidden] { display: none; }
+  .upd-head { display: flex; justify-content: space-between; align-items: center; }
+  #upd-close { border: none; background: none; cursor: pointer; font-size: 1rem; color: #888; }
+  #upd-panel .post { box-shadow: none; border: 1px solid #e6e6ea; }
+  #hearts { position: fixed; top: 72px; left: 24px; z-index: 5; font-size: 1.6rem; letter-spacing: 4px; user-select: none; }
+  #hearts[hidden] { display: none; }
+  #hearts span { display: inline-block; }
+  #hearts .hit { animation: heartHit 0.5s; }
+  @keyframes heartHit { 0% { transform: scale(1.7); } 100% { transform: scale(1); } }
+  .over-box { width: 380px; text-align: center; }
+  .modal-box.over-box h2 { font-size: 1.7rem; color: #c0392b; margin: 0 0 6px; }
+  #over-record { min-height: 1.3em; color: #b58900; font-size: 0.9rem; font-weight: bold; }
+  .over-grid { display: flex; gap: 8px; margin: 12px 0; }
+  .over-grid > div { flex: 1; background: #f4f4f7; border-radius: 10px; padding: 10px 4px; }
+  .over-grid small, .over-worst small { display: block; color: #888; font-size: 0.78rem; }
+  .over-grid b { font-size: 1.3rem; }
+  #over-letters { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; min-height: 1.6em; }
+  #over-letters span { background: #fde2e8; color: #be123c; border-radius: 999px; padding: 3px 10px; font-size: 0.95rem; }
+  .over-box .modal-actions { justify-content: center; margin-top: 16px; }
+  #sg-count { color: #999; font-size: 0.8rem; }
+  #sg-msg { font-size: 0.85rem; }
+  .sg-note { margin: 10px 0 0; color: #888; font-size: 0.8rem; }
+  .inbox-title { font-size: 1.1rem; margin: 28px 0 4px; }
+  .inbox-note { margin: 0; color: #888; font-size: 0.8rem; }
+  .board-empty { text-align: center; color: #999; margin-top: 24px; }
 </style>
 </head>
 <body>
@@ -156,6 +228,12 @@
 <!-- ── 메인 화면 ─────────────────────────────────────── -->
 <div id="main" class="screen active">
   <div id="float-bg"></div>
+  <button id="sg-btn" data-go="suggest">💬 건의하기</button>
+  <button id="upd-btn">📢 업데이트</button>
+  <div id="upd-panel" hidden>
+    <div class="upd-head"><b>📢 업데이트 소식</b><button id="upd-close" aria-label="닫기">✕</button></div>
+    <div id="upd-list"></div>
+  </div>
   <div id="pc-notice">💻 PC 전용이에요. 실제 키보드로 연습해 주세요.</div>
   <p class="ru-title">Тренажёр русской печати</p>
   <h1>러시아어 타자 연습기</h1>
@@ -163,12 +241,14 @@
     <button data-go="keys-menu">자판 연습</button>
     <button data-go="words-menu">단어 연습</button>
     <button data-go="text-menu">긴 글 연습</button>
+    <button data-go="board" id="board-btn" hidden>📋 업데이트 게시판<small>관리자 전용</small></button>
   </div>
   <div id="tip"></div>
   <div id="notice"></div>
   <div id="footer">
     <div id="version"></div>
     <div>제작자: 격변화를 제가 왜 외워야 하죠?</div>
+    <button id="admin-link">🔒 관리자</button>
   </div>
 </div>
 
@@ -178,16 +258,37 @@
   <p class="ru-title">Выберите режим</p>
   <h1>자판 연습</h1>
   <div class="menu">
-    <button data-mode="normal">일반 모드<small>소문자, 시간 제한 없음</small></button>
-    <button data-mode="skilled">숙련자 모드<small>대소문자, 3초</small></button>
-    <button data-mode="expert">전문가 모드<small>대소문자, 1.5초, 키보드 숨김</small></button>
+    <button data-mode="normal">일반 모드</button>
+    <button data-mode="skilled">숙련자 모드<small>시간 제한 3초</small></button>
+    <button data-mode="expert">전문가 모드<small>시간 제한 1.5초</small></button>
   </div>
   <label class="toggle">
     <span>특수 기호 추가</span>
     <input type="checkbox" id="symbol-toggle" role="switch" aria-describedby="symbol-tip">
     <span class="switch"></span>
     <span class="toggle-state" id="symbol-state">OFF</span>
-    <span class="tooltip" id="symbol-tip" role="tooltip">켜면 글자 사이에 특수 기호 . , ? ! " ; : 도 나와요. 모든 모드에 적용돼요.</span>
+    <span class="tooltip" id="symbol-tip" role="tooltip">특수 기호 . , ? ! " ; : 를 연습에 추가해요.</span>
+  </label>
+  <label class="toggle">
+    <span>대문자 추가</span>
+    <input type="checkbox" id="caps-toggle" role="switch" aria-describedby="caps-tip">
+    <span class="switch"></span>
+    <span class="toggle-state" id="caps-state">OFF</span>
+    <span class="tooltip" id="caps-tip" role="tooltip">대문자를 연습에 추가해요.</span>
+  </label>
+  <label class="toggle">
+    <span>키보드 숨김</span>
+    <input type="checkbox" id="keys-kbhide" role="switch" aria-describedby="keys-kbhide-tip">
+    <span class="switch"></span>
+    <span class="toggle-state">OFF</span>
+    <span class="tooltip" id="keys-kbhide-tip" role="tooltip">가상 키보드를 숨겨요.</span>
+  </label>
+  <label class="toggle">
+    <span>연습 종료</span>
+    <input type="checkbox" id="keys-over" role="switch" aria-describedby="keys-over-tip">
+    <span class="switch"></span>
+    <span class="toggle-state">OFF</span>
+    <span class="tooltip" id="keys-over-tip" role="tooltip">게임 오버를 추가해요.</span>
   </label>
 </div>
 
@@ -210,10 +311,31 @@
   <p class="ru-title">Выберите режим</p>
   <h1>단어 연습</h1>
   <div class="menu">
-    <button data-wmode="normal">일반 모드<small>소문자</small></button>
-    <button data-wmode="skilled">숙련자 모드<small>난이도 증가, 대문자 추가</small></button>
-    <button data-wmode="expert">전문가 모드<small>키보드 숨김, 난이도 증가, 대문자 랜덤</small></button>
+    <button data-wmode="normal">일반 모드</button>
+    <button data-wmode="skilled">숙련자 모드<small>난이도 증가</small></button>
+    <button data-wmode="expert">전문가 모드<small>오타 불허, 키보드 숨김</small></button>
   </div>
+  <label class="toggle">
+    <span>대문자 추가</span>
+    <input type="checkbox" id="words-caps" role="switch" aria-describedby="words-caps-tip">
+    <span class="switch"></span>
+    <span class="toggle-state">OFF</span>
+    <span class="tooltip" id="words-caps-tip" role="tooltip">대문자를 연습에 추가해요.</span>
+  </label>
+  <label class="toggle">
+    <span>키보드 숨김</span>
+    <input type="checkbox" id="words-kbhide" role="switch" aria-describedby="words-kbhide-tip">
+    <span class="switch"></span>
+    <span class="toggle-state">기본</span>
+    <span class="tooltip" id="words-kbhide-tip" role="tooltip">가상 키보드를 숨겨요.</span>
+  </label>
+  <label class="toggle">
+    <span>연습 종료</span>
+    <input type="checkbox" id="words-over" role="switch" aria-describedby="words-over-tip">
+    <span class="switch"></span>
+    <span class="toggle-state">OFF</span>
+    <span class="tooltip" id="words-over-tip" role="tooltip">게임 오버를 추가해요.</span>
+  </label>
 </div>
 
 <!-- ── 긴 글 연습 모드 선택 ──────────────────────────── -->
@@ -222,10 +344,24 @@
   <p class="ru-title">Выберите режим</p>
   <h1>긴 글 연습</h1>
   <div class="menu">
-    <button data-tmode="normal">일반 모드<small>소문자</small></button>
+    <button data-tmode="normal">일반 모드</button>
     <button data-tmode="skilled">숙련자 모드<small>난이도 증가</small></button>
-    <button data-tmode="expert">전문가 모드<small>키보드 숨김, 난이도 증가</small></button>
+    <button data-tmode="expert">전문가 모드<small>오타 불허, 키보드 숨김</small></button>
   </div>
+  <label class="toggle">
+    <span>키보드 숨김</span>
+    <input type="checkbox" id="text-kbhide" role="switch" aria-describedby="text-kbhide-tip">
+    <span class="switch"></span>
+    <span class="toggle-state">기본</span>
+    <span class="tooltip" id="text-kbhide-tip" role="tooltip">가상 키보드를 숨겨요.</span>
+  </label>
+  <label class="toggle">
+    <span>연습 종료</span>
+    <input type="checkbox" id="text-over" role="switch" aria-describedby="text-over-tip">
+    <span class="switch"></span>
+    <span class="toggle-state">OFF</span>
+    <span class="tooltip" id="text-over-tip" role="tooltip">게임 오버를 추가해요.</span>
+  </label>
 </div>
 
 <!-- 긴 글 연습도 아래의 단어 연습 화면을 함께 씀 -->
@@ -249,14 +385,106 @@
   <div id="skipped"></div>
 </div>
 
+<!-- ── 건의하기 (익명, 개발자만 열람) ─────────────────── -->
+<div id="suggest" class="screen">
+  <button class="back" id="sg-back">← 메인으로</button>
+  <p class="ru-title">Предложения</p>
+  <h1>건의하기</h1>
+  <div class="board-wrap">
+    <div class="board-form">
+      <textarea id="sg-text" maxlength="500" placeholder="개발자에게 전하고 싶은 말을 적어 주세요. (건의, 오류 제보, 단어·문장 추가 요청 등)"></textarea>
+      <div class="board-btns">
+        <button id="sg-send" class="primary">보내기</button>
+        <span id="sg-count">0 / 500</span>
+        <span id="sg-msg"></span>
+      </div>
+      <p class="sg-note">건의는 익명으로 제보되며 개인정보를 함께 보내지 않도록 주의하세요.</p>
+      <p class="sg-note" id="sg-left"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ── 업데이트 게시판 (관리자 전용) ───────────────────── -->
+<div id="board" class="screen">
+  <button class="back" data-go="main">← 메인으로</button>
+  <p class="ru-title">Доска обновлений</p>
+  <h1>업데이트 게시판</h1>
+  <p id="board-sub">관리자 전용 · 글을 쓴 뒤 ‘updates.js 내보내기’로 받은 파일로 updates.js를 덮어쓰면 모두에게 보여요</p>
+  <div class="board-wrap">
+    <div class="board-form">
+      <div class="line">
+        <input id="b-version" placeholder="버전" maxlength="12">
+        <input id="b-title" placeholder="제목" maxlength="80">
+      </div>
+      <textarea id="b-body" placeholder="업데이트 내용을 적어 주세요 (줄바꿈 가능)"></textarea>
+      <div class="board-btns">
+        <button id="b-submit" class="primary">등록</button>
+        <button id="b-cancel" hidden>수정 취소</button>
+        <button id="b-export">updates.js 내보내기</button>
+        <span id="board-msg"></span>
+      </div>
+    </div>
+    <div id="board-list"></div>
+    <div id="inbox"></div>
+  </div>
+</div>
+
+<!-- 연습 종료(게임 오버): 하트 + 결과 창 -->
+<div id="hearts" hidden></div>
+<div id="over-modal" hidden>
+  <div class="modal-box over-box">
+    <h2>연습 종료</h2>
+    <div id="over-record"></div>
+    <div class="over-grid">
+      <div><small>최고 타수</small><b id="over-best"></b></div>
+      <div><small>현재 타수</small><b id="over-speed"></b></div>
+      <div><small>정확도</small><b id="over-acc"></b></div>
+    </div>
+    <div class="over-worst"><small>자주 틀린 글자</small><div id="over-letters"></div></div>
+    <div class="modal-actions">
+      <button id="over-main">메인으로</button>
+      <button id="over-menu">모드 선택</button>
+      <button id="over-retry" class="primary">다시 하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 건의 작성 중 나가기 확인 -->
+<div id="leave-modal" hidden>
+  <div class="modal-box">
+    <p>정말 창을 종료할까요? 내용은 저장되지 않아요.</p>
+    <div class="modal-actions">
+      <button id="leave-cancel">취소</button>
+      <button id="leave-ok" class="primary">나가기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 관리자 로그인 -->
+<div id="admin-modal" hidden>
+  <div class="modal-box">
+    <h2>관리자 로그인</h2>
+    <input type="password" id="admin-pw" placeholder="비밀번호" autocomplete="off">
+    <div id="admin-err"></div>
+    <div class="modal-actions">
+      <button id="admin-cancel">취소</button>
+      <button id="admin-ok" class="primary">확인</button>
+    </div>
+  </div>
+</div>
+
 <!-- 단어 연습용 단어 목록 (index.html과 같은 폴더에 words.js가 있어야 해요) -->
 <script src="words.js"></script>
+<!-- 업데이트 소식 (같은 폴더에 updates.js가 있어야 해요) -->
+<script src="updates.js"></script>
+<!-- 건의 블랙리스트(금칙어) (같은 폴더에 blacklist.js가 있어야 해요) -->
+<script src="blacklist.js"></script>
 <!-- 긴 글 연습용 문장 목록 (같은 폴더에 texts.js가 있어야 해요) -->
 <script src="texts.js"></script>
 
 <script>
 // ── 0. 버전 ─────────────────────────────────────────────
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 document.getElementById('version').textContent = '버전 ' + VERSION;
 
 // ── 0-1. 자판 연습 모드 설정 ────────────────────────────
@@ -264,11 +492,12 @@ document.getElementById('version').textContent = '버전 ' + VERSION;
 //   limit : 글자당 제한 시간 (밀리초, 1000 = 1초 / 0이면 제한 없음)
 //   showKB: 화면 키보드를 보여 주는지
 //   capsHint: 대문자일 때 글자 배경을 하늘색으로 알려 주는지
-//   특수기호(. , ? ! " ; :) 연습 여부는 모드 선택 화면의 '특수 기호 추가' 스위치로 정해요
+//   특수기호(. , ? ! " ; :) 연습 여부는 모드 선택 화면의 '특수 기호 추가' 스위치로,
+//   대문자 등장 여부는 '대문자 추가' 스위치로 정해요 (caps는 스위치 값으로 덮어써져요. 기본은 OFF)
 const MODES = {
   normal:  { name: '일반 모드',   caps: false, limit: 0,    showKB: true,  capsHint: true },
-  skilled: { name: '숙련자 모드', caps: true,  limit: 3000, showKB: true,  capsHint: true,  symbols: false },
-  expert:  { name: '전문가 모드', caps: true,  limit: 1500, showKB: false, capsHint: false },
+  skilled: { name: '숙련자 모드', caps: false, limit: 3000, showKB: true,  capsHint: true,  symbols: false },
+  expert:  { name: '전문가 모드', caps: false, limit: 1500, showKB: true,  capsHint: false },
 };
 const UPPER_RATE = 0.5;   // 대소문자 모드에서 대문자가 나올 확률 (0.5 = 절반)
 const SYMBOL_RATE = 0.25;   // 특수기호 모드에서 기호가 나올 확률
@@ -421,7 +650,10 @@ let screen = 'main';
 let noticeTimer = null;
 
 function show(id) {
+  if (id === 'board' && !isAdmin) return;   // 게시판은 관리자만
   screen = id;
+  document.getElementById('over-modal').hidden = true;
+  renderHearts();
   if (document.activeElement) document.activeElement.blur();   // 스페이스바가 버튼을 누르지 않게
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
 }
@@ -431,6 +663,14 @@ document.querySelectorAll('[data-go]').forEach(b =>
 
 document.getElementById('symbol-toggle').addEventListener('change', e =>
   document.getElementById('symbol-state').textContent = e.target.checked ? 'ON' : 'OFF');
+
+document.getElementById('caps-toggle').addEventListener('change', e =>
+  document.getElementById('caps-state').textContent = e.target.checked ? 'ON' : 'OFF');
+
+document.querySelectorAll('.toggle input').forEach(i => i.addEventListener('change', () => {
+  const st = i.parentElement.querySelector('.toggle-state');
+  if (st) st.textContent = i.checked ? 'ON' : 'OFF';
+}));
 
 document.querySelectorAll('[data-mode]').forEach(b =>
   b.addEventListener('click', () => { show('keys'); startKeys(b.dataset.mode); }));
@@ -456,6 +696,87 @@ document.addEventListener('keyup',   e => { const kb = currentKB(); if (kb && kb
 window.addEventListener('blur', () => document.querySelectorAll('.key.pressed').forEach(k => k.classList.remove('pressed')));
 
 // ════════════════════════════════════════════════════════
+// ── 3-1. 연습 종료(게임 오버) ───────────────────────────
+// ════════════════════════════════════════════════════════
+// 각 메뉴의 '연습 종료' 스위치를 켜면: 왼쪽 위에 하트 3개 → 틀릴 때마다 하나씩 → 0이 되면 게임 오버
+//   자판 연습: 틀린 키를 누르거나 시간이 초과될 때마다 1개
+//   단어·긴 글: 틀린 글자를 칠 때, 덜 친 채 제출할 때, 시간이 초과될 때마다 1개
+const MAX_HEARTS = 3;
+const STREAK_FOR_HEART = 10;   // 이만큼 연속으로 맞히면 하트 1개 회복 (하트는 최대 MAX_HEARTS개)
+//   연속 정답: 자판 연습은 맞게 누른 키, 단어·긴 글은 틀린 글자 없이 맞게 제출한 단어·문장. 한 번이라도 틀리면 0부터 다시
+const G = { on: false, hearts: MAX_HEARTS, over: false, restart: null, bestKey: '', streak: 0, clean: true };
+
+function gameStart(on, restart, bestKey) {
+  G.on = on; G.hearts = MAX_HEARTS; G.over = false; G.restart = restart; G.bestKey = bestKey; G.streak = 0; G.clean = true;
+  document.getElementById('over-modal').hidden = true;
+  renderHearts();
+}
+
+function renderHearts() {
+  const el = document.getElementById('hearts');
+  el.hidden = !(G.on && (screen === 'keys' || screen === 'words'));
+  el.replaceChildren(...Array.from({ length: MAX_HEARTS }, (_, i) => {
+    const h = document.createElement('span');
+    h.textContent = i < G.hearts ? '❤️' : '🖤';
+    return h;
+  }));
+}
+
+function loseHeart() {
+  if (!G.on || G.over) return;
+  G.streak = 0;
+  G.clean = false;   // 이 단어는 연속 정답에 안 셈
+  G.hearts--;
+  renderHearts();
+  const lost = document.getElementById('hearts').children[G.hearts];
+  if (lost) lost.classList.add('hit');
+  if (G.hearts <= 0) gameOver();
+}
+
+// 정확도·빠르기·자주 틀린 글자 (statsText와 같은 계산)
+function statsInfo(s) {
+  const total = s.correct + s.typos;
+  const minutes = s.startTime ? (Date.now() - s.startTime) / 60000 : 0;
+  return { acc: total ? Math.round(s.correct / total * 100) : 100,
+           speed: minutes > 0 ? Math.round(s.correct / minutes) : 0,
+           worst: Object.entries(s.mistakes).sort((a, b) => b[1] - a[1]).slice(0, 5) };
+}
+
+// 연속 정답 하나 추가. STREAK_FOR_HEART개가 되면 하트 1개 회복 (이미 가득이면 연속 기록만 0으로)
+function gainStreak() {
+  if (!G.on || G.over) return;
+  if (++G.streak < STREAK_FOR_HEART) return;
+  G.streak = 0;
+  if (G.hearts >= MAX_HEARTS) return;
+  G.hearts++;
+  renderHearts();
+  document.getElementById('hearts').children[G.hearts - 1].classList.add('hit');
+}
+
+function gameOver() {
+  G.over = true;
+  clearTimeout(W.advanceTimer);
+  const info = statsInfo(screen === 'keys' ? K.stats : W.stats);
+  const key = 'ruBest:' + G.bestKey;   // 연습·모드별 최고 타수 (이 브라우저에 저장)
+  const prev = Number(safe(() => localStorage.getItem(key), null)) || 0;
+  const record = info.speed > prev;
+  if (record) safe(() => localStorage.setItem(key, String(info.speed)));
+  document.getElementById('over-record').textContent = record && info.speed > 0 ? '🎉 새로운 최고 타수!' : '';
+  document.getElementById('over-best').textContent = Math.max(prev, info.speed) + '타/분';
+  document.getElementById('over-speed').textContent = info.speed + '타/분';
+  document.getElementById('over-acc').textContent = info.acc + '%';
+  document.getElementById('over-letters').replaceChildren(...(info.worst.length
+    ? info.worst.map(([c, n]) => { const el = document.createElement('span'); el.textContent = `${c === ' ' ? '띄어쓰기' : c} (${n})`; return el; })
+    : [Object.assign(document.createElement('small'), { textContent: '틀린 글자가 없어요' })]));
+  document.getElementById('over-modal').hidden = false;
+}
+
+document.getElementById('over-retry').addEventListener('click', () => { if (G.restart) G.restart(); });
+document.getElementById('over-main').addEventListener('click', () => show('main'));
+document.getElementById('over-menu').addEventListener('click', () =>
+  show(screen === 'keys' ? 'keys-menu' : (W.isText ? 'text-menu' : 'words-menu')));
+
+// ════════════════════════════════════════════════════════
 // ── 4. 자판 연습 ────────────────────────────────────────
 // ════════════════════════════════════════════════════════
 const K = { mode: MODES.normal, current: '', prev: '', upperStreak: 0, wrongNow: false,
@@ -465,7 +786,9 @@ let wrongTimer = null;
 const WRONG_MS = 400;   // 틀렸을 때 빨간색 + 흔들림이 유지되는 시간 (밀리초)
 
 function startKeys(modeKey) {
-  K.mode = { ...MODES[modeKey], symbols: document.getElementById('symbol-toggle').checked };   // 특수 기호는 스위치를 따름
+  K.mode = { ...MODES[modeKey], symbols: document.getElementById('symbol-toggle').checked,   // 특수 기호는 스위치를 따름
+                caps: document.getElementById('caps-toggle').checked,   // 대문자도 스위치를 따름
+                showKB: !document.getElementById('keys-kbhide').checked };   // 키보드 숨김도 스위치를 따름
   K.current = K.prev = '';
   K.upperStreak = 0;
   K.wrongNow = false;
@@ -482,11 +805,13 @@ function startKeys(modeKey) {
   document.getElementById('timeout-msg').textContent = K.mode.limit ? '첫 글자를 치면 시간이 흐르기 시작해요' : '';
   setShiftActive(keysKB, K.mode.caps || K.mode.symbols);   // 일부 기호는 Shift가 필요
   setSymbolKeysActive(keysKB, K.mode.symbols);
+  gameStart(document.getElementById('keys-over').checked, () => startKeys(modeKey), 'keys-' + modeKey);
 
   nextLetter();
 }
 
 function nextLetter() {
+  if (G.over) return;
   // 같은 글자는 연속 두 번까지만 (대소문자는 같은 글자로 봄)
   let next;
   if (K.mode.symbols && Math.random() < SYMBOL_RATE) {
@@ -528,6 +853,7 @@ function renderKeys() {
 function countMistake() {
   K.stats.typos++;
   K.stats.mistakes[K.current] = (K.stats.mistakes[K.current] || 0) + 1;
+  loseHeart();
 }
 
 function keysInput(base, e, sym) {
@@ -549,6 +875,7 @@ function keysInput(base, e, sym) {
 
   if (typed === target) {
     K.stats.correct++;
+    gainStreak();
     nextLetter();
   } else {
     countMistake();
@@ -561,7 +888,7 @@ function keysInput(base, e, sym) {
 
 // 시간 제한: 화면이 그려질 때마다 남은 시간을 확인
 function tick() {
-  if (screen === 'keys' && K.mode.limit && K.started) {
+  if (screen === 'keys' && K.mode.limit && K.started && !G.over) {
     const left = K.deadline - Date.now();
     const fill = document.getElementById('timer-fill');
     fill.style.width = Math.max(0, left / K.mode.limit * 100) + '%';
@@ -577,7 +904,7 @@ function tick() {
     }
   }
   // 단어 연습 전문가 모드: 단어마다 제한 시간 (정답 처리 중에는 멈춤)
-  if (screen === 'words' && W.mode.limit && W.started && !W.locked && wordList.length) {
+  if (screen === 'words' && W.mode.limit && W.started && !W.locked && !G.over && wordList.length) {
     const left = W.deadline - Date.now();
     const fill = document.getElementById('w-timer-fill');
     fill.style.width = Math.max(0, left / W.limit * 100) + '%';
@@ -600,25 +927,44 @@ requestAnimationFrame(tick);
 // ── 5. 단어 연습 ────────────────────────────────────────
 // ════════════════════════════════════════════════════════
 // 단어 연습 모드 설정 (자판 연습의 MODES와 같은 구조)
-//   caps  : 단어 첫 글자를 대문자로 (Shift 필요, 입력한 글자의 대소문자를 구분)
-//   limit : 글자당 제한 시간 (밀리초, 1000 = 1초 / 0이면 제한 없음). 단어의 제한 시간 = limit × 글자 수
+//   caps  : 단어 첫 글자를 대문자로 (Shift 필요, 입력한 글자의 대소문자를 구분). 단어 연습에서는 '대문자 추가' 스위치 값으로 덮어써져요
+//   showKB는 각 메뉴의 '키보드 숨김' 스위치 값으로 덮어써져요
+//   limit : 단어의 기본 제한 시간 (밀리초, 5000 = 5초 / 0이면 제한 없음). 단어가 길면 아래 규칙으로 늘어나요
 //   showKB: 화면 키보드를 보여 주는지
 //   capsHint: 대문자일 때 글자 배경을 하늘색으로 알려 주는지
 //   incompleteWrong: 미완성(글자 수가 모자란 채로, 빈 입력 포함) 제출을 틀렸음으로 처리
 //   randomCase     : 첫 글자가 대문자일지 소문자일지 무작위로 (UPPER_RATE 확률). 대문자는 항상 맨 앞에서만 나옴
 //   instantWrong   : 틀린 글자를 치는 즉시 "미완성틀렸음" (더 칠 수 없고 Backspace로 그 글자만 지움)
 const WMODES = {
-  normal:  { name: '일반 모드',   caps: false, limit: 0,   showKB: true,  capsHint: false, incompleteWrong: false, randomCase: false, instantWrong: false },
-  skilled: { name: '숙련자 모드', caps: true,  limit: 0,   showKB: true,  capsHint: true,  incompleteWrong: true,  randomCase: false, instantWrong: false },
-  expert:  { name: '전문가 모드', caps: true,  limit: 0,   showKB: false, capsHint: false, incompleteWrong: true,  randomCase: true,  instantWrong: true  },
+  normal:  { name: '일반 모드',   caps: false, limit: 0,   showKB: true,  capsHint: true,  incompleteWrong: false, randomCase: false, instantWrong: false },
+  skilled: { name: '숙련자 모드', caps: false, limit: 0,   showKB: true,  capsHint: true,  incompleteWrong: true,  randomCase: false, instantWrong: false },
+  expert:  { name: '전문가 모드', caps: false, limit: 5000, showKB: true, capsHint: false, incompleteWrong: true,  randomCase: true,  instantWrong: true  },
 };
 // 긴 글 연습 모드 설정: 모든 모드에서 대문자·소문자·기호를 문장에 적힌 그대로 쳐야 함
 const TMODES = {
   normal:  { ...WMODES.normal,  caps: true, capsHint: true },
-  skilled: { ...WMODES.skilled },
-  expert:  { ...WMODES.expert,  randomCase: false },
+  skilled: { ...WMODES.skilled, caps: true },
+  expert:  { ...WMODES.expert,  caps: true, randomCase: false, limit: 0 },   // 긴 글에는 시간 제한 없음
 };
 let timeoutWordMsgTimer = null;
+
+// 단어·긴 글 연습의 키보드 숨김: 스위치를 한 번이라도 눌렀으면 그 값을 따르고, 안 눌렀으면 전문가 모드에서만 숨겨요
+function wordsKbHidden(isText, modeKey) {
+  const sw = document.getElementById(isText ? 'text-kbhide' : 'words-kbhide');
+  return sw.dataset.touched ? sw.checked : modeKey === 'expert';
+}
+['words-kbhide', 'text-kbhide'].forEach(id =>
+  document.getElementById(id).addEventListener('change', e => { e.target.dataset.touched = '1'; }));
+
+// 단어 연습 제한 시간 = 기본 시간(최소) + 긴 단어 보너스
+//   길이가 WORD_TIME_FREE_LEN(4)자까지는 보너스 없음, 5자부터 WORD_TIME_CHARS(2)글자마다 WORD_TIME_STEP(0.25초) 추가
+//   예) 1~4자 5초 / 5~6자 5.25초 / 7~8자 5.5초 / 9~10자 5.75초
+const WORD_TIME_FREE_LEN = 4;
+const WORD_TIME_CHARS = 2;
+const WORD_TIME_STEP = 250;
+function wordTimeLimit(len) {
+  return W.mode.limit + Math.ceil(Math.max(0, len - WORD_TIME_FREE_LEN) / WORD_TIME_CHARS) * WORD_TIME_STEP;
+}
 
 let wordList = [];   // 연습할 수 있는 단어 [{ ru, ko }]
 
@@ -687,7 +1033,9 @@ function startWords(modeKey = 'normal', isText = false) {
   clearTimeout(W.advanceTimer);
   clearTimeout(timeoutWordMsgTimer);
   W.isText = isText;
-  W.mode = (isText ? TMODES : WMODES)[modeKey];
+  W.mode = { ...(isText ? TMODES : WMODES)[modeKey],
+             showKB: !wordsKbHidden(isText, modeKey) };   // 키보드 숨김: 스위치를 건드렸으면 그 값, 아니면 전문가 모드만 숨김
+  if (!isText) W.mode.caps = document.getElementById('words-caps').checked;                       // 대문자 추가 스위치
   W.started = false;
   W.done = 0;
   document.getElementById('words-title').textContent = (isText ? '긴 글 연습 · ' : '단어 연습 · ') + W.mode.name;
@@ -709,10 +1057,14 @@ function startWords(modeKey = 'normal', isText = false) {
   W.count = 0;
   W.shown = {};
   W.stats = newStats();
+  gameStart(document.getElementById(isText ? 'text-over' : 'words-over').checked,
+            () => startWords(modeKey, isText), (isText ? 'text-' : 'words-') + modeKey);
   nextWord();
 }
 
 function nextWord() {
+  if (G.over) return;
+  G.clean = true;
   if (wordList.length === 0) {
     document.getElementById('card-word').textContent = W.isText ? '문장이 없어요' : '단어가 없어요';
     document.getElementById('card-meaning').textContent = W.isText ? 'texts.js에 문장을 추가해 주세요' : 'words.js에 단어를 추가해 주세요';
@@ -736,8 +1088,8 @@ function nextWord() {
   W.stuck = false;
   ['card-word', 'card-input'].forEach(id => document.getElementById(id).classList.remove('shake'));   // 이전 흔들림이 새 화면에서 다시 재생되지 않게
   W.count++;
-  if (W.mode.limit) {                 // 제한 시간: 기본 시간 + 글자 길이만큼 추가
-    W.limit = W.mode.limit * wordList[W.idx].ru.length;
+  if (W.mode.limit) {                 // 제한 시간: 기본 5초 + 긴 단어 보너스
+    W.limit = wordTimeLimit(wordList[W.idx].ru.length);
     if (W.started) W.deadline = Date.now() + W.limit;
   }
 
@@ -828,6 +1180,7 @@ function wordsInput(ch, e) {
     W.stats.typos++;
     const c = expected ?? typed;
     W.stats.mistakes[c] = (W.stats.mistakes[c] || 0) + 1;
+    loseHeart();
   }
   W.typed += typed;
   if (W.mode.instantWrong && typed !== expected) {          // 전문가 모드: 틀리면 즉시 미완성틀렸음
@@ -875,6 +1228,7 @@ function wordsSubmit() {
   if (W.typed === word) {
     W.locked = true;
     W.done++;
+    if (G.clean) gainStreak();   // 틀린 글자 없이 맞힌 단어만 연속 정답으로
     renderWords();
     W.advanceTimer = setTimeout(nextWord, CORRECT_MS);
     return;
@@ -891,6 +1245,7 @@ function countMissing(word, from) {
     W.stats.typos++;
     W.stats.mistakes[word[i]] = (W.stats.mistakes[word[i]] || 0) + 1;
   }
+  if (from < word.length) loseHeart();   // 못 친 글자가 있으면 하트는 한 번만 깎임
 }
 
 // ════════════════════════════════════════════════════════
@@ -936,16 +1291,327 @@ for (let i = 0; i < 22; i++) {
   floatBg.appendChild(el);
 }
 
+// ════════════════════════════════════════════════════════
+// ── 5-2. 관리자 · 업데이트 게시판 ───────────────────────
+// ════════════════════════════════════════════════════════
+const ADMIN_PASSWORD = 'dks59@_pp8';  
+const BOARD_KEY = 'ruTypingUpdates';
+const ADMIN_KEY = 'ruTypingAdmin';
+const FILE_UPDATES = (typeof UPDATES !== 'undefined' && Array.isArray(UPDATES)) ? UPDATES : [];   // updates.js
+
+const $ = id => document.getElementById(id);
+function safe(fn, fallback) { try { return fn(); } catch { return fallback; } }
+
+let isAdmin = safe(() => sessionStorage.getItem(ADMIN_KEY), null) === '1';
+let posts = loadPosts();
+let editingId = null;
+
+function loadPosts() {
+  const raw = safe(() => localStorage.getItem(BOARD_KEY), null);
+  let a = FILE_UPDATES;
+  if (raw !== null) { try { const b = JSON.parse(raw); if (Array.isArray(b)) a = b; } catch {} }
+  return a.map((p, i) => ({ ...p, id: p.id ?? Date.now() + i }));
+}
+function savePosts() { safe(() => localStorage.setItem(BOARD_KEY, JSON.stringify(posts))); }
+
+function mk(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function applyAdmin() {
+  $('board-btn').hidden = !isAdmin;
+  $('admin-link').textContent = isAdmin ? '🔓 관리자 로그아웃' : '🔒 관리자';
+  if (!isAdmin && screen === 'board') show('main');
+}
+
+function openLogin() {
+  $('admin-pw').value = '';
+  $('admin-err').textContent = '';
+  $('admin-modal').hidden = false;
+  $('admin-pw').focus();
+}
+function closeLogin() { $('admin-modal').hidden = true; }
+function tryLogin() {
+  if ($('admin-pw').value === ADMIN_PASSWORD) {
+    isAdmin = true;
+    safe(() => sessionStorage.setItem(ADMIN_KEY, '1'));
+    closeLogin();
+    applyAdmin();
+    renderBoard();
+    renderInbox();
+  } else {
+    $('admin-err').textContent = '비밀번호가 맞지 않아요.';
+    $('admin-pw').select();
+  }
+}
+
+$('admin-link').addEventListener('click', () => {
+  if (isAdmin) {
+    isAdmin = false;
+    safe(() => sessionStorage.removeItem(ADMIN_KEY));
+    applyAdmin();
+  } else openLogin();
+});
+$('admin-ok').addEventListener('click', tryLogin);
+$('admin-cancel').addEventListener('click', closeLogin);
+$('admin-pw').addEventListener('keydown', e => {
+  if (e.key === 'Enter') tryLogin();
+  if (e.key === 'Escape') closeLogin();
+});
+$('admin-modal').addEventListener('mousedown', e => { if (e.target === $('admin-modal')) closeLogin(); });
+
+function resetForm() {
+  editingId = null;
+  $('b-version').value = VERSION;
+  $('b-title').value = '';
+  $('b-body').value = '';
+  $('b-submit').textContent = '등록';
+  $('b-cancel').hidden = true;
+  $('board-msg').textContent = '';
+}
+
+function renderBoard() {
+  if (!isAdmin) return;
+  const list = $('board-list');
+  list.replaceChildren();
+  if (!posts.length) { list.append(mk('p', 'board-empty', '아직 올린 글이 없어요.')); return; }
+  posts.slice().reverse().forEach(p => {   // 아래쪽에 있는 글이 최신
+    const box = mk('div', 'post');
+    const head = mk('div', 'post-head');
+    if (p.version) head.append(mk('span', 'tag m', 'v' + String(p.version).replace(/^v/i, '')));
+    head.append(mk('h3', '', p.title || '(제목 없음)'), mk('span', 'post-date', p.date || ''));
+    const acts = mk('div', 'post-actions');
+    const edit = mk('button', '', '수정');
+    edit.addEventListener('click', () => {
+      editingId = p.id;
+      $('b-version').value = p.version || '';
+      $('b-title').value = p.title || '';
+      $('b-body').value = p.body || '';
+      $('b-submit').textContent = '수정 완료';
+      $('b-cancel').hidden = false;
+      $('board-msg').textContent = '';
+      $('b-title').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    const del = mk('button', '', '삭제');
+    del.addEventListener('click', () => {
+      if (!confirm('이 글을 삭제할까요?')) return;
+      posts = posts.filter(x => x.id !== p.id);
+      savePosts();
+      if (editingId === p.id) resetForm();
+      renderBoard();
+    });
+    acts.append(edit, del);
+    box.append(head, mk('div', 'post-body', p.body || ''), acts);
+    list.append(box);
+  });
+}
+
+$('b-submit').addEventListener('click', () => {
+  const version = $('b-version').value.trim(), title = $('b-title').value.trim(), body = $('b-body').value.trim();
+  if (!title && !body) { $('board-msg').textContent = '제목이나 내용을 적어 주세요.'; return; }
+  if (editingId !== null) {
+    const p = posts.find(x => x.id === editingId);
+    if (p) Object.assign(p, { version, title, body });
+  } else {
+    posts.push({ id: Date.now(), version, title, body, date: new Date().toLocaleDateString('sv-SE') });
+  }
+  savePosts();
+  resetForm();
+  renderBoard();
+});
+$('b-cancel').addEventListener('click', resetForm);
+
+document.querySelector('[data-go="board"]').addEventListener('click', () => { resetForm(); renderBoard(); renderInbox(); });
+applyAdmin();
+resetForm();
+renderBoard();
+
+// ── 모두가 읽는 업데이트 창 (오른쪽 위) ──
+function renderUpdates() {
+  const list = $('upd-list');
+  list.replaceChildren();
+  if (!FILE_UPDATES.length) { list.append(mk('p', 'board-empty', '아직 소식이 없어요.')); return; }
+  FILE_UPDATES.slice().reverse().forEach(p => {
+    const box = mk('div', 'post');
+    const head = mk('div', 'post-head');
+    if (p.version) head.append(mk('span', 'tag m', 'v' + String(p.version).replace(/^v/i, '')));
+    head.append(mk('h3', '', p.title || '(제목 없음)'), mk('span', 'post-date', p.date || ''));
+    box.append(head, mk('div', 'post-body', p.body || ''));
+    list.append(box);
+  });
+}
+function setUpdOpen(open) { $('upd-panel').hidden = !open; }
+$('upd-btn').addEventListener('click', e => { e.stopPropagation(); setUpdOpen($('upd-panel').hidden); });
+$('upd-close').addEventListener('click', () => setUpdOpen(false));
+$('upd-panel').addEventListener('click', e => e.stopPropagation());
+document.addEventListener('click', () => setUpdOpen(false));
+renderUpdates();
+
+// ── 관리자: updates.js 내보내기 ──
+$('b-export').addEventListener('click', () => {
+  const items = posts.map(({ version, title, body, date }) => ({ version, title, body, date }));
+  const text = '// 러시아어 타자 연습기 – 업데이트 소식 (모두에게 보여요)\n' +
+    '// 이 파일로 index.html 폴더의 updates.js를 덮어쓰세요. 아래쪽에 있는 글이 더 최근 글이에요.\n\n' +
+    'const UPDATES = [\n' + items.map(p => '  ' + JSON.stringify(p, null, 2).replace(/\n/g, '\n  ') + ',\n').join('') + '];\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/javascript;charset=utf-8' }));
+  a.download = 'updates.js';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $('board-msg').textContent = 'updates.js를 내려받았어요. 기존 파일을 덮어쓰세요.';
+});
+
+// ── 익명 건의함 ─────────────────────────────────────────
+// 건의는 SUGGEST_ENDPOINT(받는 곳 주소)로 메시지 내용만 보내요. 이름·계정 정보는 보내지 않아요.
+//   ★ 이 주소가 비어 있으면 '테스트 모드'예요: 건의가 이 브라우저(localStorage)에만 저장되고, 개발자에게는 전달되지 않아요.
+//   ★ 진짜로 받으려면 JSON을 받아 주는 곳의 주소를 넣어야 해요. 예) Formspree: 'https://formspree.io/f/xxxxxxxx'
+//     → 건의는 그 서비스(메일·대시보드)에서 개발자만 볼 수 있어요.
+const SUGGEST_ENDPOINT = '';
+const SUGGEST_MAX = 500;            // 글자 수 제한
+const SUGGEST_COOLDOWN = 30000;     // 연속 전송 방지 (밀리초)
+const SUGGEST_DAILY_MAX = 5;        // 하루에 보낼 수 있는 최대 횟수 (이 브라우저 기준)
+const SUGGEST_DAY_KEY = 'ruTypingSuggestDay';
+const INBOX_KEY = 'ruTypingInbox';
+const SUGGEST_LAST_KEY = 'ruTypingSuggestLast';
+let inbox = (() => {
+  try { const a = JSON.parse(safe(() => localStorage.getItem(INBOX_KEY), null) || '[]'); return Array.isArray(a) ? a : []; }
+  catch { return []; }
+})();
+function saveInbox() { safe(() => localStorage.setItem(INBOX_KEY, JSON.stringify(inbox))); }
+
+function ymd() { return new Date().toLocaleDateString('sv-SE'); }
+function suggestsToday() {
+  try { const d = JSON.parse(safe(() => localStorage.getItem(SUGGEST_DAY_KEY), null) || 'null'); return d && d.date === ymd() ? d.count : 0; }
+  catch { return 0; }
+}
+function addSuggestToday() { safe(() => localStorage.setItem(SUGGEST_DAY_KEY, JSON.stringify({ date: ymd(), count: suggestsToday() + 1 }))); }
+const SG_PLACEHOLDER = $('sg-text').getAttribute('placeholder');
+// 오늘 횟수를 다 썼으면 입력창과 보내기 버튼을 완전히 막음
+function applySuggestLock() {
+  const locked = suggestsToday() >= SUGGEST_DAILY_MAX;
+  $('sg-text').disabled = locked;
+  $('sg-send').disabled = locked;
+  $('sg-text').setAttribute('placeholder', locked ? '오늘은 건의를 모두 보냈어요. 내일 다시 이용해 주세요.' : SG_PLACEHOLDER);
+}
+function updateSuggestLeft() {
+  $('sg-left').textContent = `오늘 남은 횟수 ${Math.max(0, SUGGEST_DAILY_MAX - suggestsToday())} / ${SUGGEST_DAILY_MAX}`;
+  applySuggestLock();
+}
+
+// 블랙리스트(blacklist.js)에 있는 말이 들어 있는지 (띄어쓰기·기호·대소문자는 무시)
+function hasBlacklisted(text) {
+  const list = (typeof BLACKLIST !== 'undefined' && Array.isArray(BLACKLIST)) ? BLACKLIST : [];
+  const norm = t => String(t).toLowerCase().replace(/[\s.,!?'"~_*·\-]+/g, '');
+  const body = norm(text);
+  return list.some(w => norm(w) && body.includes(norm(w)));
+}
+
+function suggestMsg(text, ok) { const el = $('sg-msg'); el.textContent = text; el.style.color = ok ? '#2a9d4a' : '#c0392b'; }
+function updateSuggestCount() { $('sg-count').textContent = $('sg-text').value.length + ' / ' + SUGGEST_MAX; }
+$('sg-text').addEventListener('input', updateSuggestCount);
+
+$('sg-send').addEventListener('click', async () => {
+  const text = $('sg-text').value.trim();
+  if (!text) return suggestMsg('내용을 적어 주세요.', false);
+  if (hasBlacklisted(text)) return suggestMsg('사용할 수 없는 표현이 포함되어 있어요. 내용을 고쳐서 다시 보내 주세요.', false);
+  if (suggestsToday() >= SUGGEST_DAILY_MAX) return suggestMsg(`오늘은 건의를 모두 보냈어요. 내일 다시 보내 주세요. (하루 최대 ${SUGGEST_DAILY_MAX}번)`, false);
+  const last = Number(safe(() => localStorage.getItem(SUGGEST_LAST_KEY), null)) || 0;
+  const wait = SUGGEST_COOLDOWN - (Date.now() - last);
+  if (wait > 0) return suggestMsg(`잠시 후에 다시 보내 주세요. (${Math.ceil(wait / 1000)}초)`, false);
+  const btn = $('sg-send');
+  btn.disabled = true;
+  try {
+    if (SUGGEST_ENDPOINT) {
+      const res = await fetch(SUGGEST_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ message: text.slice(0, SUGGEST_MAX), version: VERSION }),
+      });
+      if (!res.ok) throw new Error(res.status);
+      suggestMsg('건의가 전달되었어요. 고마워요!', true);
+    } else {
+      inbox.push({ id: Date.now(), text: text.slice(0, SUGGEST_MAX), date: new Date().toLocaleString('sv-SE') });
+      saveInbox();
+      suggestMsg('테스트 모드: 이 브라우저에만 저장됐어요. (개발자에게는 전달되지 않아요)', true);
+    }
+    safe(() => localStorage.setItem(SUGGEST_LAST_KEY, String(Date.now())));
+    addSuggestToday();
+    updateSuggestLeft();
+    $('sg-text').value = '';
+    updateSuggestCount();
+  } catch {
+    suggestMsg('보내지 못했어요. 잠시 후 다시 시도해 주세요.', false);
+  } finally {
+    btn.disabled = false;
+    applySuggestLock();   // 5번을 다 보냈으면 다시 막음
+  }
+});
+
+// 건의 화면 나가기: 쓰던 내용이 있으면 먼저 물어봄 (Esc, 뒤로가기 버튼 공통)
+function leaveSuggest() {
+  $('sg-text').value = '';
+  $('sg-msg').textContent = '';
+  updateSuggestCount();
+  $('leave-modal').hidden = true;
+  show('main');
+}
+function tryLeaveSuggest() {
+  if ($('sg-text').value.trim()) { $('leave-modal').hidden = false; $('leave-cancel').focus(); }
+  else leaveSuggest();
+}
+$('sg-back').addEventListener('click', tryLeaveSuggest);
+$('leave-cancel').addEventListener('click', () => { $('leave-modal').hidden = true; $('sg-text').focus(); });
+$('leave-ok').addEventListener('click', leaveSuggest);
+document.querySelector('[data-go="suggest"]').addEventListener('click', updateSuggestLeft);
+updateSuggestLeft();
+
+// 관리자 화면의 '받은 건의' (테스트 모드에서만 목록이 보여요)
+function renderInbox() {
+  const box = $('inbox');
+  box.replaceChildren();
+  if (!isAdmin) return;
+  box.append(mk('h2', 'inbox-title', '📬 받은 건의'));
+  if (SUGGEST_ENDPOINT) {
+    box.append(mk('p', 'inbox-note', '건의는 연결된 서비스(받는 곳)에서 확인하세요. 이 화면에는 표시되지 않아요.'));
+    return;
+  }
+  box.append(mk('p', 'inbox-note', '테스트 모드 — 이 브라우저에서 보낸 건의만 보여요.'));
+  if (!inbox.length) { box.append(mk('p', 'board-empty', '받은 건의가 없어요.')); return; }
+  inbox.slice().reverse().forEach(m => {
+    const item = mk('div', 'post');
+    item.append(mk('div', 'post-date', m.date || ''), mk('div', 'post-body', m.text || ''));
+    const acts = mk('div', 'post-actions');
+    const del = mk('button', '', '삭제');
+    del.addEventListener('click', () => {
+      if (!confirm('이 건의를 삭제할까요?')) return;
+      inbox = inbox.filter(x => x.id !== m.id);
+      saveInbox();
+      renderInbox();
+    });
+    acts.append(del);
+    item.append(acts);
+    box.append(item);
+  });
+}
+
 // ── 6. 키 입력 처리 ─────────────────────────────────────
 // event.code는 OS 자판 설정과 상관없이 "물리적인 키 위치"를 알려줌
 document.addEventListener('keydown', e => {
   if (e.code === 'Escape') {                         // Esc로 한 단계 뒤로
+    if (!$('leave-modal').hidden) { $('leave-modal').hidden = true; $('sg-text').focus(); return; }   // 확인 창이 떠 있으면 닫기
+    if (screen === 'suggest') return tryLeaveSuggest();                                              // 쓰던 내용이 있으면 먼저 물어봄
     if (screen === 'keys') return show('keys-menu');
     if (screen === 'words') return show(W.isText ? 'text-menu' : 'words-menu');
     if (screen !== 'main') return show('main');
+    setUpdOpen(false);
     return;
   }
   if (screen !== 'keys' && screen !== 'words') return;
+  if (G.over) return;                                // 게임 오버 화면에서는 입력 무시
   if (e.ctrlKey || e.metaKey || e.altKey) return;    // 단축키는 막지 않음
   if (screen === 'words' && (e.code === 'Enter' || e.code === 'NumpadEnter')) { e.preventDefault(); if (e.repeat) return; return wordsSubmit(); }   // 꾹 눌러 반복되는 Enter는 무시
   if (screen === 'words' && e.code === 'Backspace') { e.preventDefault(); return wordsBackspace(); }
