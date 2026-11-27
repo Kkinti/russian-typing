@@ -1451,9 +1451,11 @@ document.addEventListener('keydown', e => {
   if (screen !== 'keys' && screen !== 'words') return;
   if (G.over) return;                                // 게임 오버 화면에서는 입력 무시
   if (e.ctrlKey || e.metaKey || e.altKey) return;    // 단축키는 막지 않음
-  // 제출: Enter, 그리고 스페이스바. 긴 글(문장)은 스페이스바가 띄어쓰기라서, 문장을 다 쳤을 때(글자 수가 찼을 때)만 제출로 써요
-  const spaceSubmits = e.code === 'Space' && screen === 'words' && wordList.length > 0 && (!W.isText || W.typed.length >= targetWord().length);
-  if (screen === 'words' && (e.code === 'Enter' || e.code === 'NumpadEnter' || spaceSubmits)) { e.preventDefault(); if (e.repeat) return; return wordsSubmit(); }   // 꾹 눌러 반복되는 키는 무시
+  // 제출: Enter, 그리고 스페이스바. 스페이스바는 글자 수를 다 채웠을 때만 제출돼요 (덜 쳤을 땐 제출 안 됨)
+  //   긴 글(문장)은 스페이스바가 띄어쓰기라서, 글자 수가 안 찼을 땐 띄어쓰기로 입력돼요
+  const spaceFull = e.code === 'Space' && screen === 'words' && wordList.length > 0 && W.typed.length >= targetWord().length;
+  if (screen === 'words' && (e.code === 'Enter' || e.code === 'NumpadEnter' || spaceFull)) { e.preventDefault(); if (e.repeat) return; return wordsSubmit(); }   // 꾹 눌러 반복되는 키는 무시
+  if (e.code === 'Space' && screen === 'words' && !W.isText) { e.preventDefault(); return; }   // 단어 연습: 글자 수가 안 찼을 때 스페이스바는 무시 (화면 스크롤도 막음)
   if (screen === 'words' && e.code === 'Backspace') { e.preventDefault(); return wordsBackspace(); }
   const isText = screen === 'words' && W.isText;
   const ch = isText && e.code === 'Space' ? ' ' : CODE_TO_CHAR[e.code];
